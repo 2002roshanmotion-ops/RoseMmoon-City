@@ -479,15 +479,18 @@ const tunnelSceneStart=scene.children.length;   // used by the tunnel and by the
   const w=warp(x,y,zz,bore);pos.setXYZ(i,x,w[0],w[1]);
  }
  hillGeo.computeVertexNormals();
- // Solid mountain collision: block the rock on both sides and above the tunnel arch.
- // Leave only the tunnel's real arched opening clear for the player.
- makeStaticCollider(-((halfW+bw)/2),hillH/2,hillBack+hillLen/2,halfW-bw,hillH,hillLen);
- makeStaticCollider(((halfW+bw)/2),hillH/2,hillBack+hillLen/2,halfW-bw,hillH,hillLen);
- // Follow the curved roof with overlapping collider segments so the collision boundary matches the arch.
- const roofSegments=20,roofStep=(bw*2)/roofSegments;
- for(let i=0;i<roofSegments;i++){
-  const x=-bw+(i+.5)*roofStep,roofY=archTop(x);
-  makeStaticCollider(x,(hillH+roofY)/2,hillBack+hillLen/2,roofStep+.06,hillH-roofY,hillLen);
+ // Exact mountain collision: use the same warped triangle geometry as the visible mountain.
+ // This removes oversized box colliders and preserves the real arched tunnel opening.
+ if(physicsWorld&&CANNON.Trimesh){
+  const collisionGeometry=hillGeo.index?hillGeo.toNonIndexed():hillGeo;
+  const collisionPositions=collisionGeometry.attributes.position;
+  const collisionVertices=Array.from(collisionPositions.array);
+  const collisionIndices=Array.from({length:collisionPositions.count},(_,i)=>i);
+  const mountainBody=new CANNON.Body({mass:0,material:physicsMaterials.ground});
+  mountainBody.addShape(new CANNON.Trimesh(collisionVertices,collisionIndices));
+  mountainBody.position.set(0,0,hillBack);
+  physicsWorld.addBody(mountainBody);
+  if(collisionGeometry!==hillGeo)collisionGeometry.dispose();
  }
                                        // flat, faceted rock-and-grass look
  const nrm=hillGeo.attributes.normal,colors=new Float32Array(pos.count*3);
