@@ -2536,7 +2536,7 @@ cityCats.forEach((cat,i)=>{
    return blocked;
   },side);
   if(chosen){
-   const nextX=cat.g.position.x+chosen.ux*step,nextZ=cat.g.position.z+chosen.uz*step;
+   const avoidStep=step*(Math.abs(chosen.yaw-Math.atan2(dx,dz))>.2?.72:1),nextX=cat.g.position.x+chosen.ux*avoidStep,nextZ=cat.g.position.z+chosen.uz*avoidStep;
    cat.g.position.x=nextX;cat.g.position.z=nextZ;ai.velocity+=(speed-ai.velocity)*Math.min(1,dt*1.2);
    const da=Math.atan2(Math.sin(chosen.yaw-cat.g.rotation.y),Math.cos(chosen.yaw-cat.g.rotation.y));cat.g.rotation.y+=da*Math.min(1,dt*3.2);
    if(Math.abs(chosen.yaw-Math.atan2(dx,dz))>.2)cat.avoidSide=side;
@@ -2660,7 +2660,7 @@ cityCats.forEach((cat,i)=>{
  },side);
  if(chosen){
   nx=chosen.ux;nz=chosen.uz;
-  const step=Math.min(dist,w.speed*dt*1.6);
+  const step=Math.min(dist,w.speed*dt*1.6)*(Math.abs(chosen.yaw-Math.atan2(dx,dz))>.2?.78:1);
   w.g.position.x=THREE.MathUtils.clamp(w.g.position.x+nx*step,-58,58);
   w.g.position.z=THREE.MathUtils.clamp(w.g.position.z+nz*step,-88,28);
   if(Math.abs(chosen.yaw-Math.atan2(dx,dz))>.2)w.avoidSide=side;
