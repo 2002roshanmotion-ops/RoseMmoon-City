@@ -424,20 +424,17 @@ function signText(title,subtitle,x,y,z,w,h){const canvas=document.createElement(
   const chrome=c.createLinearGradient(-170,0,170,0);chrome.addColorStop(0,'rgba(255,255,255,0)');chrome.addColorStop(.36,'rgba(255,255,255,.03)');chrome.addColorStop(.5,'rgba(255,255,255,.48)');chrome.addColorStop(.64,'rgba(255,255,255,.06)');chrome.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=chrome;c.fillRect(-170,-180,340,760);c.restore();
   for(let k=0;k<3;k++){const y=h*(.22+k*.28)+Math.sin(now*.00045+k*2.1)*18;const g=c.createLinearGradient(0,y-35,w,y+35);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(.45,k===1?'rgba(190,160,255,.12)':'rgba(255,190,230,.13)');g.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=g;c.fillRect(0,y-36,w,72);}
   for(const p of gateFaceSparkles){const pulse=.5+.5*Math.sin(now*p.speed*8+p.phase);if(pulse>.76){const a=(pulse-.76)*.62;c.fillStyle='rgba(255,255,255,'+a.toFixed(3)+')';c.beginPath();c.arc(p.x,p.y,p.r*(.65+pulse*.45),0,Math.PI*2);c.fill();}}
-  // Animated RoseMmoon motif: a glowing crescent moon, blooming corner roses and drifting petals.
-  const moonPulse=.72+.18*Math.sin(now*.0014);
-  c.save();c.shadowColor='rgba(255,226,160,.9)';c.shadowBlur=18*moonPulse;c.fillStyle='rgba(255,225,157,'+moonPulse.toFixed(3)+')';
-  c.beginPath();c.arc(105,76,31,0,Math.PI*2);c.arc(119,64,29,0,Math.PI*2,true);c.fill();c.restore();
-  function drawGateRose(x,y,scale,phase){
-   const bloom=.88+.12*Math.sin(now*.0018+phase),s=scale*bloom;
-   c.save();c.translate(x,y);c.scale(s,s);c.lineCap='round';
-   c.strokeStyle='rgba(93,145,105,.9)';c.lineWidth=5;c.beginPath();c.moveTo(0,7);c.quadraticCurveTo(-5,34,4,58);c.stroke();
-   c.fillStyle='rgba(110,180,125,.9)';c.beginPath();c.ellipse(-13,35,13,6,-.55,0,Math.PI*2);c.ellipse(13,47,12,5,.55,0,Math.PI*2);c.fill();
-   const petals=['#ff8fbd','#e83f83','#ffb1d0','#c92769'];for(let k=0;k<8;k++){const a=k*Math.PI/4;c.fillStyle=petals[k%petals.length];c.beginPath();c.ellipse(Math.cos(a)*10,Math.sin(a)*10,10,6,a,0,Math.PI*2);c.fill();}
-   c.fillStyle='#b51f5d';c.beginPath();c.arc(0,0,6,0,Math.PI*2);c.fill();c.restore();
+  // Large, clearly visible floating rose petals are the only animated floral motif on the sign.
+  const petalColors=['rgba(255,105,170,','rgba(255,165,205,','rgba(235,55,130,','rgba(255,205,225,'];
+  for(let i=0;i<18;i++){
+   const drift=now*(.025+(i%4)*.008),x=((i*71+drift*1.7)%900)+62;
+   const y=38+((i*53+drift*1.15)%300),pulse=.82+.18*Math.sin(now*.002+i*1.7);
+   c.save();c.translate(x,y);c.rotate(Math.sin(now*.0012+i)*.75+i*.37);
+   c.shadowColor='rgba(255,105,175,.9)';c.shadowBlur=12;
+   c.fillStyle=petalColors[i%petalColors.length]+(.78*pulse).toFixed(3)+')';
+   c.beginPath();c.moveTo(0,-15);c.bezierCurveTo(13,-9,14,8,0,17);c.bezierCurveTo(-14,8,-13,-9,0,-15);c.fill();
+   c.restore();
   }
-  drawGateRose(78,292,1.05,0);drawGateRose(946,292,1.05,2.1);
-  for(let i=0;i<13;i++){const x=((i*83+now*(.018+(i%3)*.006))%940)+42,y=45+((i*47+now*(.012+(i%4)*.004))%285),a=.32+.38*(.5+.5*Math.sin(now*.002+i));c.save();c.translate(x,y);c.rotate(now*.0007+i);c.fillStyle='rgba(255,145,190,'+a.toFixed(3)+')';c.beginPath();c.ellipse(0,0,4.5,8,0,0,Math.PI*2);c.fill();c.restore();}
   gateFaceTexture.needsUpdate=true;
  }
  const gateBrandLogo='https://d2ol7oe51mr4n9.cloudfront.net/user_3JYbYCHyy3naSeG6RhPtSZPxh49/48274dd3-504b-4d84-845f-9a40d8ea3748.png';
