@@ -352,24 +352,41 @@ function signText(title,subtitle,x,y,z,w,h){const canvas=document.createElement(
  // Slim gold edging frames the signboard.
  block(21,.065,.09,gateGold,0,18.65,-48.205);
  block(21,.065,.09,gateGold,0,10.95,-48.205);
- // A single continuous animated RGB border line replaces the individual glowing bulbs.
- const gateBorderMaterial=new THREE.MeshBasicMaterial({color:0xff4fae});
- function addGateBorderSegment(x1,y1,x2,y2){
+ // Thick continuous RGB gradient border: different colours remain visible simultaneously.
+ const gateBorderSegments=[];
+ const gateBorderMaterial=new THREE.MeshBasicMaterial({vertexColors:true});
+ function addGateBorderSegment(x1,y1,x2,y2,pathOffset){
   const start=new THREE.Vector3(x1,y1,-48.08),end=new THREE.Vector3(x2,y2,-48.08);
   const direction=new THREE.Vector3().subVectors(end,start);
-  const segment=new THREE.Mesh(new THREE.CylinderGeometry(.10,.10,direction.length(),12),gateBorderMaterial);
+  const length=direction.length();
+  const geometry=new THREE.CylinderGeometry(.18,.18,length,16,48,false);
+  const colors=new Float32Array(geometry.attributes.position.count*3);
+  geometry.setAttribute('color',new THREE.BufferAttribute(colors,3));
+  const segment=new THREE.Mesh(geometry,gateBorderMaterial);
   segment.position.copy(start).add(end).multiplyScalar(.5);
   segment.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),direction.normalize());
   scene.add(segment);
+  gateBorderSegments.push({geometry,pathOffset,length});
  }
  function updateGateLeds(now){
-  gateBorderMaterial.color.setHSL((now*.000055)%1,.95,.58);
+  const perimeter=57.4;
+  for(const item of gateBorderSegments){
+   const positions=item.geometry.attributes.position;
+   const colors=item.geometry.attributes.color;
+   for(let i=0;i<positions.count;i++){
+    const along=(positions.getY(i)+item.length*.5)/item.length;
+    const hue=((item.pathOffset+along*item.length)/perimeter+now*.000035)%1;
+    const color=new THREE.Color().setHSL(hue,.96,.58);
+    colors.setXYZ(i,color.r,color.g,color.b);
+   }
+   colors.needsUpdate=true;
+  }
  }
- // Four connected straight segments form one clean border around the signboard.
- addGateBorderSegment(-10.5,10.95,10.5,10.95);
- addGateBorderSegment(10.5,10.95,10.5,18.65);
- addGateBorderSegment(10.5,18.65,-10.5,18.65);
- addGateBorderSegment(-10.5,18.65,-10.5,10.95);
+ // Four connected sections carry one flowing rainbow gradient around the whole signboard.
+ addGateBorderSegment(-10.5,10.95,10.5,10.95,0);
+ addGateBorderSegment(10.5,10.95,10.5,18.65,21);
+ addGateBorderSegment(10.5,18.65,-10.5,18.65,28.7);
+ addGateBorderSegment(-10.5,18.65,-10.5,10.95,49.7);
  const gateCanvas=document.createElement('canvas');gateCanvas.width=2000;gateCanvas.height=220;
  const gateCtx=gateCanvas.getContext('2d');gateCtx.clearRect(0,0,2000,220);
  const gateBrandLogo='https://d2ol7oe51mr4n9.cloudfront.net/user_3JYbYCHyy3naSeG6RhPtSZPxh49/48274dd3-504b-4d84-845f-9a40d8ea3748.png';
