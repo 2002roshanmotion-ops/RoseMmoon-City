@@ -2154,6 +2154,8 @@ function updateCityTraffic(dt,now){
   });
  }
 }
+// Give the playable character the same articulated knee/shin rig used by seated pedestrians.
+prepareSitRig({limbs});
 // Spawn beside the centre road on the pavement, not in the driving lane.\n player.position.set(7.5,0,3);
 if(physicsWorld){
  playerBody=new CANNON.Body({mass:1,material:physicsMaterials.player,linearDamping:.015,angularDamping:1,fixedRotation:true});
@@ -2331,7 +2333,7 @@ limbs.forEach(l=>{
 playerRig.position.y=moving?Math.abs(Math.sin(gait*2))*(input.run?.045:.026):Math.sin(now*.002)*.008;
 playerRig.rotation.z=moving?THREE.MathUtils.clamp(-x*.055,-.07,.07)+Math.sin(gait)*.018:Math.sin(now*.0014)*.006;
 playerRig.rotation.x=moving?(input.run?.035:.012):Math.sin(now*.0012)*.004;
-if(playerBenchSit){if(playerBenchSit.stage==='sit'){playerBenchSit.startT+=dt;const q=Math.min(1,playerBenchSit.startT/.72),ease=q*q*(3-2*q);player.position.x=THREE.MathUtils.lerp(playerBenchSit.startX,playerBenchSit.targetX,ease);player.position.z=THREE.MathUtils.lerp(playerBenchSit.startZ,playerBenchSit.targetZ,ease);player.rotation.y=playerBenchSit.seat.yaw;if(q>=1)playerBenchSit.stage='seated';}playerSitBlend=THREE.MathUtils.damp(playerSitBlend,playerBenchSit.stage==='stand'?0:1,7,dt);const p=playerSitBlend;playerRig.position.y=-.55*p+Math.sin(now*.002)*.008*p;playerRig.rotation.x=-.055*p;playerRig.rotation.z=0;limbs.forEach(l=>{l.legPivot.rotation.x=-1.18*p;l.legPivot.rotation.z=l.side*.018*p;l.legPivot.position.y=l.hipY;l.armPivot.rotation.x=-.34*p+Math.sin(now*.0018+l.side)*.018*p;l.armPivot.rotation.z=-l.side*.08*p;});if(playerBenchSit.stage==='stand'&&p<.015){const seat=playerBenchSit.seat;seat.taken=false;playerBenchSit=null;playerSitBlend=0;playerRig.position.y=0;playerRig.rotation.x=0;if(playerBody){playerBody.position.set(player.position.x,.85,player.position.z);playerBody.velocity.set(0,0,0);playerBody.angularVelocity.set(0,0,0);physicsWorld.addBody(playerBody);playerBody.wakeUp();}}}
+if(playerBenchSit){if(playerBenchSit.stage==='sit'){playerBenchSit.startT+=dt;const q=Math.min(1,playerBenchSit.startT/.72),ease=q*q*(3-2*q);player.position.x=THREE.MathUtils.lerp(playerBenchSit.startX,playerBenchSit.targetX,ease);player.position.z=THREE.MathUtils.lerp(playerBenchSit.startZ,playerBenchSit.targetZ,ease);player.rotation.y=playerBenchSit.seat.yaw;if(q>=1)playerBenchSit.stage='seated';}playerSitBlend=THREE.MathUtils.damp(playerSitBlend,playerBenchSit.stage==='stand'?0:1,7,dt);const p=playerSitBlend;playerRig.position.y=-.55*p+Math.sin(now*.002)*.008*p;playerRig.rotation.x=-.055*p;playerRig.rotation.z=0;limbs.forEach(l=>{l.legPivot.rotation.x=-1.42*p;l.legPivot.rotation.z=l.side*.012*p;l.legPivot.position.y=l.hipY;if(l.shin)l.shin.rotation.x=1.42*p;l.armPivot.rotation.x=-.86*p+Math.sin(now*.002+l.side)*.025*p;l.armPivot.rotation.z=-l.side*.10*p;});if(playerBenchSit.stage==='stand'&&p<.015){const seat=playerBenchSit.seat;seat.taken=false;playerBenchSit=null;playerSitBlend=0;playerRig.position.y=0;playerRig.rotation.x=0;if(playerBody){playerBody.position.set(player.position.x,.85,player.position.z);playerBody.velocity.set(0,0,0);playerBody.angularVelocity.set(0,0,0);physicsWorld.addBody(playerBody);playerBody.wakeUp();}}}
 // Silky hair: trails behind the movement, swings with each step and drifts slowly when she stands still.
 {const hs=moving?(input.run?1:.55):0,k=Math.min(1,dt*7);
  hairPivot.rotation.x+=((moving?(input.run?.16:.07):0)+Math.sin(now*.0016)*.012+(moving?Math.sin(gait*2)*.02*hs:0)-hairPivot.rotation.x)*k;
