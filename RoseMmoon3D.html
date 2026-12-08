@@ -366,22 +366,31 @@ function signText(title,subtitle,x,y,z,w,h){const canvas=document.createElement(
   segment.position.copy(start).add(end).multiplyScalar(.5);
   segment.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),direction.normalize());
   scene.add(segment);
-  gateBorderSegments.push({geometry,pathOffset,length});
+  gateBorderSegments.push({geometry,pathOffset,length,hueOffset:Math.random(),fromHue:0,targetHue:Math.random(),changeAt:performance.now()+Math.random()*5000+3000,transitionStart:performance.now(),transitionDuration:3500+Math.random()*3500});
  }
  function updateGateLeds(now){
-  const perimeter=57.4;
   for(const item of gateBorderSegments){
+   if(now>=item.changeAt){
+    item.fromHue=item.hueOffset;
+    item.targetHue=Math.random();
+    item.transitionStart=now;
+    item.transitionDuration=4500+Math.random()*6500;
+    item.changeAt=now+6500+Math.random()*9000;
+   }
+   const blend=Math.min(1,(now-item.transitionStart)/item.transitionDuration);
+   const eased=blend*blend*(3-2*blend);
+   let hueDelta=item.targetHue-item.fromHue;
+   if(hueDelta>.5)hueDelta-=1;
+   if(hueDelta<-.5)hueDelta+=1;
+   item.hueOffset=((item.fromHue+hueDelta*eased)%1+1)%1;
    const positions=item.geometry.attributes.position;
    const colors=item.geometry.attributes.color;
    for(let i=0;i<positions.count;i++){
     const along=(positions.getY(i)+item.length*.5)/item.length;
-    const distance=(item.pathOffset+along*item.length)/perimeter;
-    // Faster flowing rainbow: every point on the border changes hue at a different moment.
-    const phase=distance-now*.00022;
-    const hue=((phase%1)+1)%1;
-    // Subtle travelling brightness pulse makes the changing LED colours easier to see.
-    const pulse=.5+.5*Math.sin((distance* perimeter*.95-now*.012)*1.7);
-    const color=new THREE.Color().setHSL(hue,.99,.48+.16*pulse);
+    // Keep a visible multicolour gradient while each border side slowly picks new random colours.
+    const hue=(along*.72+item.hueOffset)%1;
+    const gentlePulse=.92+.08*Math.sin(now*.0011+along*6.283);
+    const color=new THREE.Color().setHSL(hue,.98,.48*gentlePulse);
     colors.setXYZ(i,color.r,color.g,color.b);
    }
    colors.needsUpdate=true;
