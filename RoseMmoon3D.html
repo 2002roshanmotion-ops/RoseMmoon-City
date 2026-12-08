@@ -180,12 +180,25 @@ makeCuteCat(8,-65,0xc9a9b9,0xf5c56b);
  }
  let physicsWorld=null,playerBody=null;
 const physicsMaterials={ground:null,player:null};
+// Keep a shared ground-plane obstacle map for pedestrians and cats. Registering
+// static physics shapes here prevents visual props with player colliders from being
+// invisible to NPC navigation.
+const citySolids=[];
 function makeStaticCylinder(x,y,z,r,h,seg=20){
+ const top=y+h/2,bottom=y-h/2;
+ if(top>.28&&bottom<2.35)citySolids.push({cx:x,cz:z,r:r+.22,x0:x-r-.22,x1:x+r+.22,z0:z-r-.22,z1:z+r+.22});
  if(!physicsWorld)return;
  const body=new CANNON.Body({mass:0,material:physicsMaterials.ground});
  body.addShape(new CANNON.Cylinder(r,r,h,seg));body.position.set(x,y,z);physicsWorld.addBody(body);
 }
 function makeStaticCollider(x,y,z,w,h,d,ry=0){
+ const top=y+h/2,bottom=y-h/2;
+ // Ignore floor slabs and broad ground supports, but register every solid that
+ // intersects a walking character's height. Use a rotated box's full ground AABB.
+ if(top>.28&&bottom<2.35&&(w<28||d<28)){
+  const c=Math.abs(Math.cos(ry)),sn=Math.abs(Math.sin(ry)),ex=c*w/2+sn*d/2+.24,ez=sn*w/2+c*d/2+.24;
+  citySolids.push({x0:x-ex,x1:x+ex,z0:z-ez,z1:z+ez});
+ }
  if(!physicsWorld)return;
  const body=new CANNON.Body({mass:0,material:physicsMaterials.ground});
  body.addShape(new CANNON.Box(new CANNON.Vec3(w/2,h/2,d/2)));
@@ -481,8 +494,7 @@ function inst(geo,mat,items){
  m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true;scene.add(m);return m;
 }
 const rr=(a=0,b=1)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)];
-// Solid obstacles for walkers (pedestrians, cats): rectangles and circles on the ground plane. The player collides through cannon bodies instead.
-const citySolids=[];
+// Additional hand-placed walker obstacles supplement the automatically registered physics colliders.
 const addSolidRect=(x0,x1,z0,z1)=>citySolids.push({x0,x1,z0,z1});
 const addSolidCircle=(x,z,r)=>citySolids.push({cx:x,cz:z,r,x0:x-r,x1:x+r,z0:z-r,z1:z+r});
 const citySolidHit=(x,z,pad=0)=>{for(const o of citySolids){if(x<o.x0-pad||x>o.x1+pad||z<o.z0-pad||z>o.z1+pad)continue;if(o.r===undefined||Math.hypot(x-o.cx,z-o.cz)<o.r+pad)return true}return false};
