@@ -522,18 +522,35 @@ sidewalkMat.map=canvasTex((c,s)=>{c.fillStyle='#e3bdd3';c.fillRect(0,0,s,s);for(
 const grassMat=M(0x9cc79a,.95);
 grassMat.map=canvasTex((c,s)=>{c.fillStyle='#fff';c.fillRect(0,0,s,s);for(let k=0;k<420;k++){c.fillStyle=Math.random()<.5?'rgba(40,110,60,.16)':'rgba(255,255,220,.18)';c.fillRect(Math.random()*s,Math.random()*s,1.5,4+Math.random()*5)}},128,26,3);
 // Plants (trees, shrubs, flowers, grass tufts) are collected here and built as instanced meshes by flushPlants().
-const plants={trunks:[],crowns:[],shadows:[],petals:[],shrubs:[],flowers:[],tufts:[]};
-const leafColors=[0x5fa06f,0x74b07f,0x4a8f64,0x8cc08a],sakuraColors=[0xffc4de,0xf9a9cc,0xffd9e8],flowerColors=[0xff8fc8,0xffffff,0xffe28a,0xc9a8ff,0xff7aa8],grassColors=[0x6fae73,0x86c086,0x5b9a68];
+const plants={trunks:[],branches:[],crowns:[],shadows:[],petals:[],shrubs:[],flowers:[],tufts:[]};
+const leafColors=[0x527f55,0x5f9662,0x74a879,0x8ab985,0x3f754b],sakuraColors=[0xffc4de,0xf9a9cc,0xffd9e8],flowerColors=[0xff8fc8,0xffffff,0xffe28a,0xc9a8ff,0xff7aa8],grassColors=[0x6fae73,0x86c086,0x5b9a68];
 function plantTree(x,y,z,s=1,{sakura=Math.random()<.3,far=false,shadow=true,solid=true}={}){
  s*=1.2; // Slightly larger trees throughout the city while keeping positions and collision aligned.
- plants.trunks.push({x,y:y+1.2*s,z,sx:s,sy:s,sz:s});
+ const crownHeight=3.15*s,spread=(far?1.35:1.62)*s;
+ plants.trunks.push({x,y:y+1.2*s,z,sx:s,sy:s,sz:s,ry:rr(-.055,.055)});
+ // Tapered limbs emerge at staggered heights and angle outward into the canopy.
+ const limbCount=far?4:6;
+ for(let k=0;k<limbCount;k++){
+  const a=k/limbCount*Math.PI*2+rr(-.22,.22),level=(.48+rr(0,.78))*s,len=(far?1.05:1.35)*s*rr(.78,1.18),rise=len*rr(.52,.82);
+  const ex=Math.cos(a)*len,ez=Math.sin(a)*len;
+  plants.branches.push({x:x+ex*.48,y:y+level+rise*.48,z:z+ez*.48,sx:.115*s,sy:Math.hypot(len,rise),sz:.115*s,rx:Math.atan2(ez,rise),rz:-Math.atan2(ex,rise)});
+ }
+ // Root flares make the trunk sit naturally into the ground instead of ending as a straight cylinder.
+ for(let k=0;k<4;k++){const a=k*Math.PI/2+rr(-.18,.18),len=.55*s;plants.branches.push({x:x+Math.cos(a)*len*.34,y:y+.16*s,z:z+Math.sin(a)*len*.34,sx:.16*s,sy:len,sz:.16*s,rx:Math.atan2(Math.sin(a),2.8),rz:-Math.atan2(Math.cos(a),2.8)});}
  // The trunk blocks the player (physics box) and walkers (circle). Trees up on the hill or outside the meadow are only scenery.
  if(solid&&y<.4&&Math.abs(x)<75&&z>-100&&z<40){makeStaticCollider(x,1.2*s,z,.62*s,2.4*s,.62*s);addSolidCircle(x,z,.36*s)}
- const cols=sakura?sakuraColors:leafColors,c0=pick(cols);
- const blobs=far?[[0,3.5,0,1.7],[.9,2.9,-.3,1.2]]:[[0,3.5,0,1.7],[-.95,2.9,.3,1.2],[.9,3,-.35,1.25]];
- blobs.forEach(([bx,by,bz,br],k)=>plants.crowns.push({x:x+bx*s,y:y+by*s,z:z+bz*s,sx:br*s,sy:br*s*.88,sz:br*s,ry:rr(0,6),c:k?pick(cols):c0}));
+ const cols=sakura?sakuraColors:leafColors;
+ // Uneven overlapping crown clusters create a broken, organic silhouette rather than three round blobs.
+ const clusters=far?8:13;
+ for(let k=0;k<clusters;k++){
+  const angle=k*2.399+rr(-.32,.32),ring=k===0?0:rr(.38,1.05),height=crownHeight+rr(-.72,.78)*s;
+  const radius=(k===0?.88:rr(.62,1.02))*spread;
+  plants.crowns.push({x:x+Math.cos(angle)*ring*spread*.72,y:y+height,z:z+Math.sin(angle)*ring*spread*.72,sx:radius*rr(.78,1.18),sy:radius*rr(.68,1.02),sz:radius*rr(.78,1.16),ry:rr(0,6),c:pick(cols)});
+ }
+ // A few smaller outer leaf tufts break the silhouette and give the crown more depth.
+ if(!far)for(let k=0;k<5;k++){const a=k*2.4+rr(-.3,.3),r=spread*rr(.82,1.12);plants.crowns.push({x:x+Math.cos(a)*r,y:y+crownHeight+rr(-.2,.8)*s,z:z+Math.sin(a)*r,sx:.48*s,sy:.42*s,sz:.5*s,ry:rr(0,6),c:pick(cols)});}
  if(shadow)plants.shadows.push({x,y:.035,z,sx:2.1*s,sy:1,sz:2.1*s});
- if(sakura&&shadow)for(let k=0;k<6;k++)plants.petals.push({x:x+rr(-2.3,2.3)*s,y:.045,z:z+rr(-2.3,2.3)*s,ry:rr(0,6),c:pick(sakuraColors)});
+ if(sakura&&shadow)for(let k=0;k<10;k++)plants.petals.push({x:x+rr(-2.3,2.3)*s,y:.045,z:z+rr(-2.3,2.3)*s,ry:rr(0,6),c:pick(sakuraColors)});
 }
 function plantShrub(x,y,z,s=1){plants.shrubs.push({x,y:y+.3*s,z,sx:s,sy:s*.7,sz:s,c:pick(leafColors)})}
 function flowerPatch(x,z,n=6,r=.9,y=.14){
@@ -542,8 +559,9 @@ function flowerPatch(x,z,n=6,r=.9,y=.14){
 }
 function tuft(x,y,z,s=1){plants.tufts.push({x,y,z,sx:s,sy:rr(.7,1.5)*s,sz:s,rz:rr(-.25,.25),c:pick(grassColors)})}
 function flushPlants(){
- inst(new THREE.CylinderGeometry(.2,.32,2.4,7),M(0x76513d,.95),plants.trunks);
- inst(new THREE.IcosahedronGeometry(1,1),M(0xffffff,.88),plants.crowns);
+ inst(new THREE.CylinderGeometry(.17,.31,2.4,9),M(0x76513d,.96),plants.trunks);
+ inst(new THREE.CylinderGeometry(.055,.13,1,6),M(0x694632,.98),plants.branches);
+ inst(new THREE.IcosahedronGeometry(1,1),M(0xffffff,.9),plants.crowns);
  inst(new THREE.CircleGeometry(1,12).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0x2a1830,transparent:true,opacity:.16,depthWrite:false}),plants.shadows);
  inst(new THREE.CircleGeometry(.14,5).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0xffffff,side:THREE.DoubleSide}),plants.petals);
  inst(new THREE.IcosahedronGeometry(.5,1),M(0xffffff,.9),plants.shrubs);
