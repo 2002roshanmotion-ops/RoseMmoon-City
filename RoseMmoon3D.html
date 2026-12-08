@@ -2228,7 +2228,7 @@ function speakRoseWelcome(){
  if(!('speechSynthesis' in window)||!('SpeechSynthesisUtterance' in window))return;
  const synth=window.speechSynthesis;
  synth.cancel();
- const greeting=new SpeechSynthesisUtterance('Welcome... to RoseMmoon City. Systems online. Enjoy your visit.');
+ const greeting=new SpeechSynthesisUtterance('Welcome... to Rose... M... moon City. Systems online. Enjoy your visit.');
  greeting.lang='en-US';greeting.rate=.86;greeting.pitch=1.52;greeting.volume=1;
  const chooseFemaleVoice=()=>{
   const voices=synth.getVoices();
