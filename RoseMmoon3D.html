@@ -1352,14 +1352,21 @@ function initGardenAudio(){
   const fade=Math.floor(ctx.sampleRate*.08);for(let i=0;i<fade;i++){const k=i/fade;d[i]*=k;d[len-1-i]*=k}
   const master=ctx.createGain();master.gain.value=0;master.connect(ctx.destination);
   const layer=(freq,q,gain,offset,type)=>{const src=ctx.createBufferSource();src.buffer=buf;src.loop=true;const f=ctx.createBiquadFilter();f.type=type;f.frequency.value=freq;f.Q.value=q;const g=ctx.createGain();g.gain.value=gain;src.connect(f);f.connect(g);g.connect(master);src.start(0,offset);return f};
-  // Gentle garden fountain: warm, low-flow water with very soft droplets.
-  // Reduce bright hiss and sharp splashes; slow modulation keeps the ambience calm.
-  const body=layer(620,.38,.72,0,'bandpass');
-  layer(260,.45,.58,2.1,'lowpass');
-  layer(1550,.5,.10,1.3,'highpass');
+  // Relaxing flowing fountain: continuous soft water rush with a warm lower stream,
+  // rounded midrange flow and a very restrained airy splash layer.
+  const low=layer(340,.35,.30,.4,'lowpass');
+  const body=layer(920,.42,.62,1.1,'bandpass');
+  const sparkle=layer(2450,.55,.055,2.0,'highpass');
+  // Slow, shallow movement makes the water feel gently flowing rather than pulsing.
   const lfo=ctx.createOscillator(),lg=ctx.createGain();
-  lfo.type='sine';lfo.frequency.value=.12;lg.gain.value=75;
+  lfo.type='sine';lfo.frequency.value=.075;lg.gain.value=115;
   lfo.connect(lg);lg.connect(body.frequency);lfo.start();
+  const drift=ctx.createOscillator(),driftGain=ctx.createGain();
+  drift.type='sine';drift.frequency.value=.11;driftGain.gain.value=.035;
+  drift.connect(driftGain);driftGain.connect(low.gain);drift.start();
+  const shimmer=ctx.createOscillator(),shimmerGain=ctx.createGain();
+  shimmer.type='sine';shimmer.frequency.value=.19;shimmerGain.gain.value=.012;
+  shimmer.connect(shimmerGain);shimmerGain.connect(sparkle.gain);shimmer.start();
   fountainSound.ctx=ctx;fountainSound.master=master;
  }catch(e){fountainSound.ctx=null}
 }
