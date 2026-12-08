@@ -355,9 +355,6 @@ function signText(title,subtitle,x,y,z,w,h){const canvas=document.createElement(
   const bulb=new THREE.Mesh(gateLedGeometry,mat);bulb.position.set(x,y,-48.08);scene.add(bulb);
   gateLedMaterials.push({mat,index});
  }
- for(let n=0;n<17;n++){
-  const x=-10.15+n*(20.3/16);addGateLed(x,18.38,n);
- }
  function updateGateLeds(now){
   for(const led of gateLedMaterials){
    const hue=(now*.000055+led.index*.027)%1;
