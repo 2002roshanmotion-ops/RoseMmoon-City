@@ -1339,35 +1339,48 @@ function updateGardenLife(now){
  // fountain sound: louder the closer the player is to a fountain
  const fs=fountainSound;
  if(fs.ctx&&fs.master){let dmin=99;cityFountains.forEach(f=>{dmin=Math.min(dmin,Math.hypot(player.position.x-f.x,player.position.z-f.z))});
-  fs.level=fs.enabled&&started?Math.pow(THREE.MathUtils.clamp(1-(dmin-4)/30,0,1),2)*.24:0;fs.master.gain.setTargetAtTime(fs.level,fs.ctx.currentTime,.9)}
+  const near=THREE.MathUtils.clamp(1-(dmin-4)/30,0,1),on=fs.enabled&&started,now=fs.ctx.currentTime;
+  fs.level=on?near*near*.6:0;fs.master.gain.setTargetAtTime(fs.level,now,.9);
+  // farther away the water sounds duller; close by it opens up a little
+  fs.tone.frequency.setTargetAtTime(700+2300*near,now,.6)}
 }
-// Fountain water sound, generated in the browser (soft filtered noise); it only starts after a tap and respects the Settings switch.
-const fountainSound={ctx:null,master:null,enabled:true,level:0};
+// Fountain water sound, generated in the browser: one simple, soft, steady flowing-water noise. It only starts after a tap and respects the Settings switch.
+const fountainSound={ctx:null,master:null,tone:null,enabled:true,level:0};
+// Pink noise that loops seamlessly (equal-power cross-fade of the tail into the head), normalised to a fixed loudness.
+function loopingPinkNoise(ctx,seconds){
+ const sr=ctx.sampleRate,L=Math.floor(sr*seconds),X=Math.floor(sr*.6),raw=new Float32Array(L+X);
+ let b0=0,b1=0,b2=0,b3=0,b4=0,b5=0,b6=0;
+ for(let i=0;i<raw.length;i++){const w=Math.random()*2-1;
+  b0=.99886*b0+w*.0555179;b1=.99332*b1+w*.0750759;b2=.969*b2+w*.153852;b3=.8665*b3+w*.3104856;b4=.55*b4+w*.5329522;b5=-.7616*b5-w*.016898;
+  raw[i]=b0+b1+b2+b3+b4+b5+b6+w*.5362;b6=w*.115926}
+ const buf=ctx.createBuffer(1,L,sr),d=buf.getChannelData(0);
+ for(let i=0;i<L;i++)d[i]=raw[i];
+ for(let i=0;i<X;i++){const a=i/X*Math.PI/2;d[i]=raw[i]*Math.sin(a)+raw[L+i]*Math.cos(a)}
+ let s=0;for(let i=0;i<L;i++)s+=d[i]*d[i];const k=.3/Math.sqrt(s/L+1e-9);for(let i=0;i<L;i++)d[i]*=k;
+ return buf;
+}
+// Simple flowing water: two soft noise streams (left and right) shaped to the 200-1500 Hz "running water" range, with a very slow gentle swell.
+function buildFountainWater(ctx,out){
+ const tone=ctx.createBiquadFilter(),master=ctx.createGain();
+ tone.type='lowpass';tone.frequency.value=900;tone.Q.value=.45;master.gain.value=0;tone.connect(master);master.connect(out);
+ [[loopingPinkNoise(ctx,6),.4,-.6,.09],[loopingPinkNoise(ctx,6.7),1.1,.6,.13]].forEach(([buf,off,p,swell])=>{
+  const src=ctx.createBufferSource();src.buffer=buf;src.loop=true;
+  const hp=ctx.createBiquadFilter();hp.type='highpass';hp.frequency.value=200;hp.Q.value=.5;
+  const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1500;lp.Q.value=.5;
+  const g=ctx.createGain();g.gain.value=.5;
+  const o=ctx.createOscillator(),og=ctx.createGain();o.frequency.value=swell;og.gain.value=.06;o.connect(og);og.connect(g.gain);o.start();
+  src.connect(hp);hp.connect(lp);lp.connect(g);
+  if(ctx.createStereoPanner){const sp=ctx.createStereoPanner();sp.pan.value=p;g.connect(sp);sp.connect(tone)}else g.connect(tone);
+  src.start(0,off);
+ });
+ return {master,tone};
+}
 function initGardenAudio(){
  if(fountainSound.ctx)return;
  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
  try{
-  const ctx=new AC(),len=ctx.sampleRate*3,buf=ctx.createBuffer(1,len,ctx.sampleRate),d=buf.getChannelData(0);let b0=0,b1=0,b2=0;
-  for(let i=0;i<len;i++){const w=Math.random()*2-1;b0=.99765*b0+w*.099046;b1=.963*b1+w*.2965164;b2=.57*b2+w*1.0526913;d[i]=(b0+b1+b2+w*.1848)*.11}
-  const fade=Math.floor(ctx.sampleRate*.08);for(let i=0;i<fade;i++){const k=i/fade;d[i]*=k;d[len-1-i]*=k}
-  const master=ctx.createGain();master.gain.value=0;master.connect(ctx.destination);
-  const layer=(freq,q,gain,offset,type)=>{const src=ctx.createBufferSource();src.buffer=buf;src.loop=true;const f=ctx.createBiquadFilter();f.type=type;f.frequency.value=freq;f.Q.value=q;const g=ctx.createGain();g.gain.value=gain;src.connect(f);f.connect(g);g.connect(master);src.start(0,offset);return f};
-  // Relaxing flowing fountain: continuous soft water rush with a warm lower stream,
-  // rounded midrange flow and a very restrained airy splash layer.
-  const low=layer(340,.35,.30,.4,'lowpass');
-  const body=layer(920,.42,.62,1.1,'bandpass');
-  const sparkle=layer(2450,.55,.055,2.0,'highpass');
-  // Slow, shallow movement makes the water feel gently flowing rather than pulsing.
-  const lfo=ctx.createOscillator(),lg=ctx.createGain();
-  lfo.type='sine';lfo.frequency.value=.075;lg.gain.value=115;
-  lfo.connect(lg);lg.connect(body.frequency);lfo.start();
-  const drift=ctx.createOscillator(),driftGain=ctx.createGain();
-  drift.type='sine';drift.frequency.value=.11;driftGain.gain.value=.035;
-  drift.connect(driftGain);driftGain.connect(low.gain);drift.start();
-  const shimmer=ctx.createOscillator(),shimmerGain=ctx.createGain();
-  shimmer.type='sine';shimmer.frequency.value=.19;shimmerGain.gain.value=.012;
-  shimmer.connect(shimmerGain);shimmerGain.connect(sparkle.gain);shimmer.start();
-  fountainSound.ctx=ctx;fountainSound.master=master;
+  const ctx=new AC(),w=buildFountainWater(ctx,ctx.destination);
+  fountainSound.ctx=ctx;fountainSound.master=w.master;fountainSound.tone=w.tone;
  }catch(e){fountainSound.ctx=null}
 }
 ['pointerdown','keydown','touchstart'].forEach(ev=>addEventListener(ev,()=>{const c=fountainSound.ctx;if(c&&c.state==='suspended'&&!document.hidden)c.resume()},{passive:true}));
