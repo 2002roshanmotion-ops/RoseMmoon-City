@@ -373,7 +373,7 @@ function makeDoorMagic(x,z){
  const aura=new THREE.PointLight(0xff8fc9,1.2,7);aura.position.set(0,2.1,0);g.add(aura);
  return {g,shell,inner,rings,spirals,points,pgeo,speeds,aura,phase:Math.random()*6};
 }
-const fashionDoorMagic=makeDoorMagic(30.3,-24.1),handmadeDoorMagic=makeDoorMagic(-30.3,-24.1);
+const fashionDoorMagic=makeDoorMagic(30.3,-20.45),handmadeDoorMagic=makeDoorMagic(-30.3,-20.45);
 function updateDoorMagic(effect,dt,now,playerX,playerZ){
  const distance=Math.hypot(playerX-effect.g.position.x,playerZ-effect.g.position.z),near=THREE.MathUtils.clamp(1-distance/12,0,1),pulse=.82+.18*Math.sin(now*.0022+effect.phase);
  const power=.48+near*.9;
