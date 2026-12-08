@@ -31,7 +31,7 @@ setTimeout(()=>{if(!window.__roseCityReady)window.__roseLoadError('The 3D world 
 </script>
 <div id="welcome"><div class="panel"><img class="cityLogo welcomeLogo" src="https://d2ol7oe51mr4n9.cloudfront.net/user_3JYbYCHyy3naSeG6RhPtSZPxh49/48274dd3-504b-4d84-845f-9a40d8ea3748.png" alt="RoseMmoon City logo"><p>Welcome to your pink luxury shopping district. Explore the boulevard and find the RoseMmoon Fashion boutique.</p><button class="btn" id="start">ENTER CITY</button><p class="muted">Use the touch pad to walk. Tap RUN to move faster.</p></div></div>
 <div id="shop"><div class="panel"><h2 id="shopTitle">RoseMmoon</h2><p id="shopTag">Choose your destination</p><p id="shopDescription">Visit one of the two RoseMmoon stores.</p><button class="btn" id="visit">START SHOPPING</button><p><button class="btn" id="back" style="background:#96718a;box-shadow:0 5px #705268">BACK TO CITY</button></p></div></div>
-<div id="hud"><div id="brand"><img class="hudLogo" src="https://d2ol7oe51mr4n9.cloudfront.net/user_3JYbYCHyy3naSeG6RhPtSZPxh49/48274dd3-504b-4d84-845f-9a40d8ea3748.png" alt="RoseMmoon City"></div><div id="hint">Explore the city and find either RoseMmoon boutique</div><div id="pad"><div id="nub"></div></div><div id="actions"><button id="run">RUN</button><button id="jump">JUMP</button></div><button id="enter">ENTER BOUTIQUE</button><button id="playCat">🐾 PLAY WITH CAT</button><button id="settingsBtn">⚙ SETTINGS</button><button id="musicBtn" aria-label="Open music player" aria-expanded="false" title="Music">♫</button><div id="musicPlayer" aria-label="Background music player"><div class="musicInfo"><span class="musicLabel">ROSEMMOON CITY MUSIC</span><span id="musicTrack">Playing With Fire — BLACKPINK</span></div><div class="musicControls"><button id="musicPrev" aria-label="Previous track">⏮</button><button id="musicToggle" aria-label="Play music">▶</button><button id="musicNext" aria-label="Next track">⏭</button><button id="musicMute" aria-label="Mute music">♪</button></div><input id="musicVolume" aria-label="Music volume" type="range" min="0" max="1" step="0.01" value="0.35"></div></div><div id="settings"><div class="panel"><h2>City Settings</h2><div class="setting"><label for="quality">Graphics quality</label><select id="quality"><option value="low">Low — smoother performance</option><option value="medium">Medium — balanced</option><option value="high">High — best detail</option></select></div><div class="setting"><label for="sensitivity">Camera sensitivity <span id="sensValue">0.8×</span></label><input id="sensitivity" type="range" min="0.003" max="0.020" step="0.001" value="0.008"></div><div class="setting"><label for="invertY">Invert vertical camera</label><input id="invertY" type="checkbox"></div><div class="setting"><label for="soundOn">Garden sounds</label><input id="soundOn" type="checkbox" checked></div><div class="setting"><label for="joystickSize">Joystick size <span id="joyValue">100%</span></label><input id="joystickSize" type="range" min="80" max="130" step="5" value="100"></div><div class="setting"><label for="timeMode">Environment lighting</label><select id="timeMode"><option value="day">Day</option><option value="sunset">Sunset</option><option value="night">Night</option></select></div><div class="settingBtns"><button class="btn" id="fullscreenBtn">FULL SCREEN</button><button class="btn" id="resetSettings" style="background:#96718a;box-shadow:0 5px #705268">RESET</button></div><p class="settingNote">Settings save automatically on this device. Full-screen support depends on your browser.</p><button class="btn" id="closeSettings" style="width:100%;margin-top:10px">CLOSE SETTINGS</button></div></div>
+<div id="hud"><div id="brand"><img class="hudLogo" src="https://d2ol7oe51mr4n9.cloudfront.net/user_3JYbYCHyy3naSeG6RhPtSZPxh49/48274dd3-504b-4d84-845f-9a40d8ea3748.png" alt="RoseMmoon City"></div><div id="hint">Explore the city and find either RoseMmoon boutique</div><div id="pad"><div id="nub"></div></div><div id="actions"><button id="run">RUN</button><button id="jump">JUMP</button></div><button id="enter">ENTER BOUTIQUE</button><button id="playCat">🐾 PLAY WITH CAT</button><button id="settingsBtn">⚙ SETTINGS</button><button id="musicBtn" aria-label="Open music player" aria-expanded="false" title="Music">♫</button><div id="musicPlayer" aria-label="Background music player"><div class="musicInfo"><span class="musicLabel">ROSEMMOON CITY MUSIC</span><span id="musicTrack">Playing With Fire — BLACKPINK</span></div><div class="musicControls"><button id="musicPrev" aria-label="Previous track">⏮</button><button id="musicToggle" aria-label="Play music">▶</button><button id="musicNext" aria-label="Next track">⏭</button><button id="musicMute" aria-label="Mute music">♪</button></div><input id="musicVolume" aria-label="Music volume" type="range" min="0" max="1" step="0.01" value="0.35"></div></div><div id="settings"><div class="panel"><h2>City Settings</h2><div class="setting"><label for="quality">Graphics quality</label><select id="quality"><option value="low">Low — smoother performance</option><option value="medium">Medium — balanced</option><option value="high">High — best detail</option></select></div><div class="setting"><label for="sensitivity">Camera sensitivity <span id="sensValue">0.8×</span></label><input id="sensitivity" type="range" min="0.003" max="0.020" step="0.001" value="0.008"></div><div class="setting"><label for="invertY">Invert vertical camera</label><input id="invertY" type="checkbox"></div><div class="setting"><label for="joystickSize">Joystick size <span id="joyValue">100%</span></label><input id="joystickSize" type="range" min="80" max="130" step="5" value="100"></div><div class="setting"><label for="timeMode">Environment lighting</label><select id="timeMode"><option value="day">Day</option><option value="sunset">Sunset</option><option value="night">Night</option></select></div><div class="settingBtns"><button class="btn" id="fullscreenBtn">FULL SCREEN</button><button class="btn" id="resetSettings" style="background:#96718a;box-shadow:0 5px #705268">RESET</button></div><p class="settingNote">Settings save automatically on this device. Full-screen support depends on your browser.</p><button class="btn" id="closeSettings" style="width:100%;margin-top:10px">CLOSE SETTINGS</button></div></div>
 <script>
 /* Prevent browser page zoom on repeated taps, pinch gestures and trackpad zoom. */
 (function(){
@@ -1347,38 +1347,7 @@ function updateGardenLife(now){
   _gQ2.setFromAxisAngle(_gZ,-a);_gW.compose(_g0,_gQ2,_gU2);_gO.multiplyMatrices(_gM,_gW);wm.setMatrixAt(i*2+1,_gO);
  }
  wm.instanceMatrix.needsUpdate=true;bm.instanceMatrix.needsUpdate=true;
- // Real fountain recording with a gradual distance-based fade.
- const fs=fountainSound;
- if(fs.audio){
-  let dmin=Infinity;
-  cityFountains.forEach(f=>{dmin=Math.min(dmin,Math.hypot(player.position.x-f.x,player.position.z-f.z))});
-  const fade=THREE.MathUtils.clamp((dmin-4)/34,0,1);
-  const eased=fade*fade*(3-2*fade);
-  const target=fs.enabled&&started?(.85*(1-eased)):0;
-  const dt=fs.lastTime?Math.min(.1,Math.max(0,(now-fs.lastTime)/1000)):.016;
-  fs.lastTime=now;
-  const blend=1-Math.exp(-dt*1.35);
-  fs.currentVolume+=(target-fs.currentVolume)*blend;
-  fs.audio.volume=THREE.MathUtils.clamp(fs.currentVolume,0,.85);
-  if(target>.002&&fs.audio.paused&&!fs.playPending){
-   fs.playPending=true;
-   fs.audio.play().then(()=>{fs.playPending=false}).catch(()=>{fs.playPending=false});
-  }
-  if(target===0&&fs.currentVolume<.006){
-   fs.currentVolume=0;fs.audio.volume=0;
-   if(!fs.audio.paused)fs.audio.pause();
-  }
  }
-}
-// Actual field recording of a fountain, recorded at Kagyu Samye Ling, Scotland.
-// Source: Secretlondon, Wikimedia Commons, CC BY-SA 3.0.
-const fountainSound={audio:null,enabled:true,currentVolume:0,lastTime:0,playPending:false};
-function initGardenAudio(){
- if(fountainSound.audio)return;
- const audio=new Audio('https://upload.wikimedia.org/wikipedia/commons/5/54/Fountainnoise.ogg');
- audio.loop=true;audio.preload='auto';audio.volume=0;
- fountainSound.audio=audio;
-}
 const Sph=(r,w=12,h=9)=>new THREE.SphereGeometry(r,w,h);
 const lathe=(pts,seg)=>new THREE.LatheGeometry(pts.map(([r,y])=>new THREE.Vector2(r,y)),seg);
 const tube=(pts,r,seg=40)=>new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),seg,r,6,false);
@@ -2200,7 +2169,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){keys={};in
 
 const FASHION_SHOP_URL='https://2002roshanmotion-ops.github.io/RoseMmoon-Fashion/';const HANDMADE_SHOP_URL='https://2002roshanmotion-ops.github.io/RoseMmoon-Handmade/';let started=false,open=false,last=performance.now(),selectedUrl=FASHION_SHOP_URL,selectedShop='fashion';
 // Settings panel: persisted graphics, camera, joystick and lighting preferences
-const settingDefaults={sound:true,quality:'medium',sensitivity:.008,invertY:false,joystickSize:100,timeMode:'day'};
+const settingDefaults={quality:'medium',sensitivity:.008,invertY:false,joystickSize:100,timeMode:'day'};
 let savedSettings={...settingDefaults};
 try{const raw=localStorage.getItem('rosemmoon-city-settings');if(raw)savedSettings={...settingDefaults,...JSON.parse(raw)}}catch(e){}
 function applyTimeMode(mode){
@@ -2213,7 +2182,7 @@ function applySettings(){
  renderer.setPixelRatio(ratio);renderer.shadowMap.enabled=true;sun.castShadow=true;sun.shadow.mapSize.set(q==='low'?768:q==='medium'?1536:2048,q==='low'?768:q==='medium'?1536:2048);sun.shadow.camera.updateProjectionMatrix();sun.shadow.needsUpdate=true;
  pad.style.width=(savedSettings.joystickSize*1.32)+'px';pad.style.height=(savedSettings.joystickSize*1.32)+'px';
  applyTimeMode(savedSettings.timeMode);
- $('quality').value=q;$('sensitivity').value=cameraSensitivity;$('invertY').checked=invertCameraY;$('soundOn').checked=savedSettings.sound!==false;fountainSound.enabled=savedSettings.sound!==false;$('joystickSize').value=savedSettings.joystickSize;$('timeMode').value=savedSettings.timeMode;
+ $('quality').value=q;$('sensitivity').value=cameraSensitivity;$('invertY').checked=invertCameraY;$('joystickSize').value=savedSettings.joystickSize;$('timeMode').value=savedSettings.timeMode;
  $('sensValue').textContent=(cameraSensitivity/.01).toFixed(1)+'×';$('joyValue').textContent=savedSettings.joystickSize+'%';
  try{localStorage.setItem('rosemmoon-city-settings',JSON.stringify(savedSettings))}catch(e){}
 }
@@ -2222,7 +2191,7 @@ $('settingsBtn').onclick=()=>{$('settings').style.display='grid';$('hint').style
 $('closeSettings').onclick=()=>{$('settings').style.display='none';$('hint').style.display=''};
 $('quality').onchange=e=>saveSetting('quality',e.target.value);
 $('sensitivity').oninput=e=>saveSetting('sensitivity',Number(e.target.value));
-$('invertY').onchange=e=>saveSetting('invertY',e.target.checked);$('soundOn').onchange=e=>saveSetting('sound',e.target.checked);
+$('invertY').onchange=e=>saveSetting('invertY',e.target.checked);
 $('joystickSize').oninput=e=>saveSetting('joystickSize',Number(e.target.value));
 $('timeMode').onchange=e=>saveSetting('timeMode',e.target.value);
 $('fullscreenBtn').onclick=async()=>{try{if(!document.fullscreenElement){await document.documentElement.requestFullscreen();$('fullscreenBtn').textContent='EXIT FULL SCREEN'}else{await document.exitFullscreen();$('fullscreenBtn').textContent='FULL SCREEN'}}catch(e){$('fullscreenBtn').textContent='NOT SUPPORTED HERE'}};
@@ -2253,7 +2222,7 @@ $('musicVolume').addEventListener('input',e=>{cityMusic.volume=Number(e.target.v
 musicMute.addEventListener('click',()=>{cityMusicMuted=!cityMusicMuted;cityMusic.muted=cityMusicMuted;musicMute.textContent=cityMusicMuted?'♪̸':'♪';musicMute.setAttribute('aria-label',cityMusicMuted?'Unmute music':'Mute music')});
 showMusicTrack();
 
-window.__roseCityStart=()=>{if(started)return;started=true;initGardenAudio();cameraDistance=19;cameraPitch=.34;$('welcome').style.display='none';$('hud').style.display='block';last=performance.now();};
+window.__roseCityStart=()=>{if(started)return;started=true;cameraDistance=19;cameraPitch=.34;$('welcome').style.display='none';$('hud').style.display='block';last=performance.now();};
 $('visit').onclick=()=>location.href=selectedUrl;
 $('back').onclick=()=>{$('shop').style.display='none';open=false};
 $('playCat').onclick=()=>{if(!nearbyPlayCat||!started||open)return;const cat=nearbyPlayCat;if(!cat.ai)cat.ai={mode:'wander',timer:1,target:{x:cat.g.position.x,z:cat.g.position.z},speed:.7,alertCooldown:0};cat.ai.mode='playerPlay';cat.ai.timer=9;cat.ai.alertCooldown=10;cat.ai.playInteraction=true;cat.ai.hopPhase=Math.random()*Math.PI*2;cat.ai.circlePhase=Math.random()*Math.PI*2;$('playCat').classList.add('clicked');setTimeout(()=> $('playCat').classList.remove('clicked'),320);$('playCat').classList.remove('show');$('hint').textContent='Playing with your cat!';};$('enter').onclick=()=>{let fashion=Math.abs(player.position.x-30.3)<1.75&&player.position.z>-25.5&&player.position.z<-21.3;let handmade=Math.abs(player.position.x+30.3)<1.75&&player.position.z>-25.5&&player.position.z<-21.3;if(!fashion&&!handmade)return;selectedShop=fashion?'fashion':'handmade';selectedUrl=fashion?FASHION_SHOP_URL:HANDMADE_SHOP_URL;$('shopTitle').textContent=fashion?'RoseMmoon Fashion':'Rosemoon Handmade';$('shopTag').textContent=fashion?'Let Your Beauty Speak':'Handmade with Love';$('shopDescription').textContent=fashion?'Explore clothing, dresses and fashion collections.':'Explore handmade Fuji wire bouquets.';$('visit').textContent='START SHOPPING';$('shop').style.display='grid';open=true};
