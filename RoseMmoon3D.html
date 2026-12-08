@@ -2241,7 +2241,7 @@ const cityMusicTracks=[
 ];
 const cityMusic=new Audio();cityMusic.preload='none';cityMusic.volume=.35;cityMusic.loop=false;
 let cityMusicIndex=0,cityMusicMuted=false;
-const musicUrl=track=>'https://raw.githubusercontent.com/2002roshanmotion-ops/RoseMmoon-City/main/'+encodeURIComponent(track.file);
+const musicUrl=track=>'https://raw.githubusercontent.com/2002roshanmotion-ops/RoseMmoon-City/main/Music/'+encodeURIComponent(track.file);
 const musicTrackLabel=$('musicTrack'),musicToggle=$('musicToggle'),musicMute=$('musicMute');
 function showMusicTrack(){musicTrackLabel.textContent=cityMusicTracks[cityMusicIndex].title;musicToggle.textContent=cityMusic.paused?'▶':'Ⅱ';musicToggle.setAttribute('aria-label',cityMusic.paused?'Play music':'Pause music');}
 async function playCityTrack(index){cityMusicIndex=(index+cityMusicTracks.length)%cityMusicTracks.length;cityMusic.src=musicUrl(cityMusicTracks[cityMusicIndex]);showMusicTrack();try{await cityMusic.play();showMusicTrack()}catch(err){musicToggle.textContent='▶';console.warn('Background music could not start:',err)}}
