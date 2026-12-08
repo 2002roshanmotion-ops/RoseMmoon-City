@@ -369,13 +369,14 @@ function signText(title,subtitle,x,y,z,w,h){const canvas=document.createElement(
   gateBorderSegments.push({geometry,pathOffset,length,hueOffset:Math.random(),fromHue:0,targetHue:Math.random(),changeAt:performance.now()+Math.random()*5000+3000,transitionStart:performance.now(),transitionDuration:3500+Math.random()*3500});
  }
  function updateGateLeds(now){
+  const perimeter=57.4;
   for(const item of gateBorderSegments){
    if(now>=item.changeAt){
     item.fromHue=item.hueOffset;
     item.targetHue=Math.random();
     item.transitionStart=now;
-    item.transitionDuration=4500+Math.random()*6500;
-    item.changeAt=now+6500+Math.random()*9000;
+    item.transitionDuration=2600+Math.random()*2200;
+    item.changeAt=now+3800+Math.random()*4200;
    }
    const blend=Math.min(1,(now-item.transitionStart)/item.transitionDuration);
    const eased=blend*blend*(3-2*blend);
@@ -387,10 +388,15 @@ function signText(title,subtitle,x,y,z,w,h){const canvas=document.createElement(
    const colors=item.geometry.attributes.color;
    for(let i=0;i<positions.count;i++){
     const along=(positions.getY(i)+item.length*.5)/item.length;
-    // Keep a visible multicolour gradient while each border side slowly picks new random colours.
+    const distance=(item.pathOffset+along*item.length)/perimeter;
+    // Multicolour gradient with quicker, independently randomized colour fades.
     const hue=(along*.72+item.hueOffset)%1;
-    const gentlePulse=.92+.08*Math.sin(now*.0011+along*6.283);
-    const color=new THREE.Color().setHSL(hue,.98,.48*gentlePulse);
+    // Two bright chasing LED waves travel around the complete signboard.
+    const chasePhase=(distance*2-now*.00019)*Math.PI*2;
+    const chase=Math.pow(Math.max(0,Math.cos(chasePhase)),14);
+    const shimmer=.035*(.5+.5*Math.sin(now*.006+distance*91));
+    const lightness=Math.min(.68,.40+chase*.24+shimmer);
+    const color=new THREE.Color().setHSL(hue,.99,lightness);
     colors.setXYZ(i,color.r,color.g,color.b);
    }
    colors.needsUpdate=true;
