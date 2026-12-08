@@ -500,6 +500,7 @@ grassMat.map=canvasTex((c,s)=>{c.fillStyle='#fff';c.fillRect(0,0,s,s);for(let k=
 const plants={trunks:[],crowns:[],shadows:[],petals:[],shrubs:[],flowers:[],tufts:[]};
 const leafColors=[0x5fa06f,0x74b07f,0x4a8f64,0x8cc08a],sakuraColors=[0xffc4de,0xf9a9cc,0xffd9e8],flowerColors=[0xff8fc8,0xffffff,0xffe28a,0xc9a8ff,0xff7aa8],grassColors=[0x6fae73,0x86c086,0x5b9a68];
 function plantTree(x,y,z,s=1,{sakura=Math.random()<.3,far=false,shadow=true,solid=true}={}){
+ s*=1.2; // Slightly larger trees throughout the city while keeping positions and collision aligned.
  plants.trunks.push({x,y:y+1.2*s,z,sx:s,sy:s,sz:s});
  // The trunk blocks the player (physics box) and walkers (circle). Trees up on the hill or outside the meadow are only scenery.
  if(solid&&y<.4&&Math.abs(x)<75&&z>-100&&z<40){makeStaticCollider(x,1.2*s,z,.62*s,2.4*s,.62*s);addSolidCircle(x,z,.36*s)}
