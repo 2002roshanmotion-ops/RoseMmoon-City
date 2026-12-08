@@ -350,13 +350,6 @@ function signText(title,subtitle,x,y,z,w,h){const canvas=document.createElement(
  block(21,.065,.09,gateGold,0,10.95,-48.205);
  const gateCanvas=document.createElement('canvas');gateCanvas.width=2000;gateCanvas.height=220;
  const gateCtx=gateCanvas.getContext('2d');gateCtx.clearRect(0,0,2000,220);
- gateCtx.textAlign='center';gateCtx.textBaseline='middle';
- gateCtx.shadowColor='rgba(105,25,75,.35)';gateCtx.shadowBlur=7;
- gateCtx.fillStyle='#a97527';gateCtx.font='bold 112px Georgia';
- gateCtx.fillText('LUXURY CITY',1000,110);
- const gateTexture=new THREE.CanvasTexture(gateCanvas);gateTexture.colorSpace=THREE.SRGBColorSpace;
- const gateTitle=new THREE.Mesh(new THREE.PlaneGeometry(10.8,.62),new THREE.MeshBasicMaterial({map:gateTexture,transparent:true,side:THREE.DoubleSide,toneMapped:false,depthTest:false}));
- gateTitle.position.set(0,11.67,-48.215);gateTitle.renderOrder=19;scene.add(gateTitle);
  const gateBrandLogo='https://d2ol7oe51mr4n9.cloudfront.net/user_3JYbYCHyy3naSeG6RhPtSZPxh49/48274dd3-504b-4d84-845f-9a40d8ea3748.png';
  logoLoader.load(gateBrandLogo,texture=>{texture.colorSpace=THREE.SRGBColorSpace;const aspect=texture.image.width/texture.image.height;const h=7.2,w=Math.min(21,h*aspect);const material=new THREE.MeshBasicMaterial({map:texture,transparent:true,side:THREE.DoubleSide,toneMapped:false,depthTest:false});const brand=new THREE.Mesh(new THREE.PlaneGeometry(w,h),material);brand.position.set(0,14.75,-48.22);brand.renderOrder=20;scene.add(brand);},undefined,error=>console.warn('Entrance gate logo could not load:',error));
  // Brighter, wider soft pink-and-gold lighting helps the landmark sign stand out at distance.
