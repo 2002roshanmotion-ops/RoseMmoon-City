@@ -2620,8 +2620,8 @@ cityCats.forEach((cat,i)=>{
   women.forEach(other=>{if(other===w||other.chat||other.chatCooldown>0||other.crossing||other.sit)return;const gap=Math.hypot(other.g.position.x-w.g.position.x,other.g.position.z-w.g.position.z);if(gap<meetingDistance){meetingDistance=gap;conversationPartner=other;}});
   if(conversationPartner&&Math.random()<dt*.65){
    if(!w.friends)w.friends=[];if(!conversationPartner.friends)conversationPartner.friends=[];const familiar=w.friends.includes(conversationPartner);if(!familiar){w.friends.push(conversationPartner);conversationPartner.friends.push(w);}
-   const duration=4.2+Math.random()*2.2,phase=Math.random()*Math.PI*2;
-   const moodRoll=Math.random(),mood=familiar?'familiar':moodRoll<.18?'surprise':moodRoll<.40?'laugh':moodRoll<.62?'excited':moodRoll<.80?'story':'chat';const chatState={a:w,b:conversationPartner,leader:w,timer:duration,phase,elapsed:0,mood};w.chat=conversationPartner.chat=chatState;
+   const duration=12.8,phase=Math.random()*Math.PI*2;
+   const moodRoll=Math.random(),mood=familiar?'familiar':moodRoll<.22?'playful':moodRoll<.48?'excited':moodRoll<.72?'story':'friendly';const chatState={a:w,b:conversationPartner,leader:w,timer:duration,phase,elapsed:0,mood,sequence:['turn-and-settle','greeting','first-speaker','second-speaker','shared-laugh','story-and-reaction','farewell']};w.chat=conversationPartner.chat=chatState;
    
    w.chatCooldown=conversationPartner.chatCooldown=9+Math.random()*7;
    w.pause=conversationPartner.pause=duration;w.lookPhase=conversationPartner.lookPhase=0;
@@ -2634,15 +2634,29 @@ cityCats.forEach((cat,i)=>{
   const px=partner.g.position.x-w.g.position.x,pz=partner.g.position.z-w.g.position.z;
   const faceYaw=Math.atan2(px,pz),turn=Math.atan2(Math.sin(faceYaw-w.g.rotation.y),Math.cos(faceYaw-w.g.rotation.y));
   w.g.rotation.y+=turn*Math.min(1,dt*7);
-  const t=talk.phase+talk.elapsed*5.4+(w===talk.leader?0:Math.PI*.8);
-  const cycle=Math.sin(t*.72),laugh=(talk.mood==='laugh'||talk.mood==='excited')?Math.max(0,Math.sin(t*1.7))*Math.max(0,Math.sin(t*.37))*(talk.mood==='excited'?.8:1):Math.max(0,Math.sin(t*1.7))*Math.max(0,Math.sin(t*.37))*.3,surprise=talk.mood==='surprise'&&talk.timer>2.8,story=talk.mood==='story',excited=talk.mood==='excited',familiar=talk.mood==='familiar',intro=talk.elapsed<(familiar?1.25:.85);
-  w.body.position.y=Math.abs(Math.sin(t*2.2))*.045+(laugh*.07)+(intro?Math.abs(Math.sin(t*1.5))*.035:0);
-  w.body.rotation.z=Math.sin(t*.65)*.035+(laugh*.07)+(story?Math.sin(t*.48)*.055:0)+(excited?Math.sin(t*1.15)*.045:0)+(intro?Math.sin(t*1.5)*.025:0);w.body.rotation.x=(story?-.045+Math.sin(t*.8)*.025:excited?Math.sin(t*1.1)*.035:0)+(surprise?-.035:0);
+  const role=w===talk.a?0:1,local=talk.elapsed,phaseIndex=local<1.2?0:local<2.25?1:local<4.35?2:local<6.45?3:local<8.25?4:local<10.9?5:6;
+  const phaseStart=[0,1.2,2.25,4.35,6.45,8.25,10.9][phaseIndex],u=Math.min(1,(local-phaseStart)/([1.2,1.05,2.1,2.1,1.8,2.65,1.9][phaseIndex]));
+  const wave=Math.sin(local*7+talk.phase),soft=Math.sin(local*3.2+talk.phase+role*.8),speaking=(phaseIndex===2&&role===0)||(phaseIndex===3&&role===1)||(phaseIndex===5&&role===0),listening=(phaseIndex===2&&role===1)||(phaseIndex===3&&role===0)||(phaseIndex===5&&role===1);
+  const laugh=phaseIndex===4?Math.max(0,Math.sin(u*Math.PI*3+role*.5)):0;
+  // Each meeting plays in order: face each other, greet, take turns speaking,
+  // laugh together, tell a short story, react, then wave goodbye.
+  w.blinkState.squintTarget=phaseIndex===4?.72:phaseIndex===1?.18:0;
+  w.body.position.y=Math.abs(Math.sin(local*5.2+role*.7))*.025+(phaseIndex===4?laugh*.075:0)+(speaking?Math.max(0,wave)*.025:0);
+  w.body.rotation.z=(phaseIndex===0?Math.sin(u*Math.PI)*.035:0)+(speaking?Math.sin(local*4+role)*.055:0)+(listening?Math.sin(local*2.6+role)*.018:0)+(phaseIndex===4?Math.sin(local*8+role)*.075:0)+(phaseIndex===5?(role===0?-.055:.035)+Math.sin(local*2.5)*.025:0);
+  w.body.rotation.x=(speaking?-.035+Math.sin(local*4.5+role)*.025:0)+(listening?Math.sin(local*2.1+role)*.018:0)+(phaseIndex===4?-.045+Math.abs(Math.sin(local*7+role))*.045:0);
   w.limbs.forEach((l,idx)=>{
-   const side=idx===0?1:-1,gesture=Math.sin(t*(surprise?3.2:2.1)+idx*1.7);
-   l.legPivot.rotation.x=Math.sin(t*1.4+idx)*.025*side;
-   l.armPivot.rotation.x=intro?(familiar?(idx===0?-.65+Math.sin(t*2.3)*.28:-.32+Math.sin(t*1.8)*.16):(idx===0?-.82+Math.sin(t*1.7)*.12:-.22)):surprise?-.95+gesture*.18:story?(idx===0?-.72+Math.sin(t*1.35)*.42:-.28+Math.sin(t*1.1+1.4)*.35):excited?-.58+Math.sin(t*2.6+idx*1.2)*.42:Math.sin(t*2.1+idx*1.3)*-.48-(laugh*.3);
-   l.armPivot.rotation.z=intro?(familiar?(idx===0?-.25+Math.sin(t*2.8)*.72:.12+Math.sin(t*1.9)*.18):(idx===0?-.48+Math.sin(t*2.2)*.5:.12)):surprise?side*.58+gesture*.18:story?(idx===0?-.3+Math.sin(t*1.5)*.58:.22+Math.sin(t*1.25+2)*.42):excited?side*(.38+Math.max(0,gesture)*.52):side*(.12+Math.max(0,gesture)*.65+ laugh*.25);
+   const side=idx===0?1:-1,lead=idx===0;
+   let armX=0,armZ=side*.08,leg=0;
+   if(phaseIndex===0){armX=-.12;armZ=side*.08;}
+   else if(phaseIndex===1){armX=lead&&role===0?-.9+Math.sin(u*Math.PI*3)*.12:-.18;armZ=lead&&role===0?-.48+Math.sin(u*Math.PI*4)*.62:side*.1;}
+   else if(phaseIndex===2||phaseIndex===3){
+    if(speaking){armX=lead?-.62+Math.sin(local*5+role)*.28:-.24+Math.sin(local*3)*.12;armZ=lead?-.3+Math.sin(local*3.7)*.48:side*.12;}
+    else{armX=-.12+Math.sin(local*2.8+role)*.06;armZ=side*.08;}
+   }else if(phaseIndex===4){armX=-.42+Math.sin(local*8+idx)*.2;armZ=side*(.22+Math.max(0,Math.sin(local*7+idx))*.25);}
+   else if(phaseIndex===5){armX=role===0?(lead?-.78+Math.sin(local*3.4)*.34:-.2):(lead?-.35+Math.max(0,Math.sin(local*4))* .32:-.12);armZ=role===0?(lead?-.35+Math.sin(local*2.7)*.42:side*.1):(lead?-.2:side*.08);}
+   else{armX=lead?-.82+Math.sin(u*Math.PI*3)*.1:-.12;armZ=lead?-.4+Math.sin(u*Math.PI*5)*.58:side*.08;}
+   l.legPivot.rotation.x=leg+Math.sin(local*3+idx+role)*.018*side;
+   l.armPivot.rotation.x=armX;l.armPivot.rotation.z=armZ;
   });
   if(talk.timer<=0){talk.a.chat=talk.b.chat=null;talk.a.pause=talk.b.pause=.4;talk.a.roam.cool=talk.b.roam.cool=0;if(!talk.a.crossing&&!talk.b.crossing&&Math.random()<.38){const group={a:talk.a,b:talk.b,timer:5.5+Math.random()*4,phase:Math.random()*Math.PI*2,target:randomParkPoint()};talk.a.walkTogether=talk.b.walkTogether=group;talk.a.roam.cool=talk.b.roam.cool=group.timer;talk.a.roam.target={...group.target};talk.b.roam.target={...group.target};talk.a.pause=talk.b.pause=0;}}
   return;
