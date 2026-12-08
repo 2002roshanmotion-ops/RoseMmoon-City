@@ -2272,23 +2272,44 @@ const musicUrl=track=>'https://raw.githubusercontent.com/2002roshanmotion-ops/Ro
 // the audio element directly inside the ENTER CITY click, silently, then unmute
 // only after the welcome voice finishes.
 function primeCityMusicFromUserGesture(){
+ // Start the already-preloaded track in the actual ENTER CITY gesture.
+ // Keep it muted until the welcome announcement has finished.
  cityMusic.muted=true;
  const priming=cityMusic.play();
  if(priming&&typeof priming.then==='function'){
-  priming.then(()=>{cityMusicPrimed=true;if(cityMusicStartRequested){cityMusic.muted=cityMusicMuted;showMusicTrack()} }).catch(err=>{cityMusicPrimed=false;console.warn('Music audio unlock was blocked:',err)});
+  priming.then(()=>{
+   cityMusicPrimed=true;
+   if(cityMusicStartRequested){cityMusic.muted=cityMusicMuted;showMusicTrack()}
+  }).catch(err=>{
+   cityMusicPrimed=false;
+   console.warn('Browser blocked automatic music playback; the player will offer a manual start:',err);
+   if(cityMusicStartRequested)showMusicStartPrompt();
+  });
  }
+}
+function showMusicStartPrompt(){
+ musicPlayer.classList.add('open');
+ musicBtn.setAttribute('aria-expanded','true');
+ musicBtn.setAttribute('aria-label','Close music player');
+ musicTrackLabel.textContent='Tap ▶ to start music';
+ musicToggle.textContent='▶';
+ musicToggle.setAttribute('aria-label','Play music');
 }
 function startCityMusicAfterWelcome(){
  cityMusicStartRequested=true;
- if(cityMusicPrimed&&!cityMusic.paused){cityMusic.muted=cityMusicMuted;showMusicTrack();return}
+ if(cityMusicPrimed&&!cityMusic.paused){
+  cityMusic.muted=cityMusicMuted;
+  showMusicTrack();
+  return;
+ }
  cityMusic.muted=cityMusicMuted;
- playCityTrack(cityMusicIndex);
+ playCityTrack(cityMusicIndex).catch(()=>showMusicStartPrompt());
 }
 // Begin buffering the first song while the city loading screen is visible; playback waits for ENTER CITY.
 cityMusic.src=musicUrl(cityMusicTracks[0]);cityMusic.load();
 const musicTrackLabel=$('musicTrack'),musicToggle=$('musicToggle'),musicMute=$('musicMute'),musicBtn=$('musicBtn'),musicPlayer=$('musicPlayer');musicBtn.addEventListener('click',()=>{const open=musicPlayer.classList.toggle('open');musicBtn.setAttribute('aria-expanded',String(open));musicBtn.setAttribute('aria-label',open?'Close music player':'Open music player');});
 function showMusicTrack(){musicTrackLabel.textContent=cityMusicTracks[cityMusicIndex].title;musicToggle.textContent=cityMusic.paused?'▶':'Ⅱ';musicToggle.setAttribute('aria-label',cityMusic.paused?'Play music':'Pause music');}
-async function playCityTrack(index){cityMusicIndex=(index+cityMusicTracks.length)%cityMusicTracks.length;const wantedUrl=musicUrl(cityMusicTracks[cityMusicIndex]);if(cityMusic.src!==wantedUrl){cityMusic.src=wantedUrl;cityMusic.load()}showMusicTrack();try{await cityMusic.play();showMusicTrack()}catch(err){musicToggle.textContent='▶';console.warn('Background music could not start:',err)}}
+async function playCityTrack(index){cityMusicIndex=(index+cityMusicTracks.length)%cityMusicTracks.length;const wantedUrl=musicUrl(cityMusicTracks[cityMusicIndex]);if(cityMusic.src!==wantedUrl){cityMusic.src=wantedUrl;cityMusic.load()}showMusicTrack();try{await cityMusic.play();cityMusic.muted=cityMusicMuted;showMusicTrack()}catch(err){musicToggle.textContent='▶';console.warn('Background music could not start:',err);throw err}}
 musicToggle.addEventListener('click',()=>{if(cityMusic.paused){if(!cityMusic.src)playCityTrack(cityMusicIndex);else cityMusic.play().then(showMusicTrack).catch(err=>console.warn('Music playback blocked:',err))}else{cityMusic.pause();showMusicTrack()}});
 $('musicPrev').addEventListener('click',()=>playCityTrack(cityMusicIndex-1));
 $('musicNext').addEventListener('click',()=>playCityTrack(cityMusicIndex+1));
