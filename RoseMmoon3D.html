@@ -609,19 +609,21 @@ const tunnelSceneStart=scene.children.length;   // used by the tunnel and by the
   ball(1.5,boulder,sx*(bw+1.0),.75,hillBack-.6,1.1,.7,.9);ball(.95,boulderLight,sx*(bw+2.7),.45,hillBack-1.4,1,.65,1);
  }
 
- // Tunnel dressing: wooden arch ribs, wall sconces and glowing ceiling fixtures.
- // Keep the light material local to the tunnel after removing the exit's decorative lamps.
- const bulbMat=new THREE.MeshStandardMaterial({color:0xffe1f1,emissive:0xff9fd0,emissiveIntensity:1.1,roughness:.3});
- const wood=M(0x5b4766,.7,.1),ribZ=[-56,-63,-70,-77];
- // Keep the wooden frame fully inside the tunnel edge; align the side posts with the slightly inset arch.
- inst(new THREE.TorusGeometry(bw-.18,.15,6,18,Math.PI),wood,ribZ.map(z=>({x:0,y:bwall,z})));
- inst(new THREE.BoxGeometry(.24,bwall,.3),wood,ribZ.flatMap(z=>[-1,1].map(s=>({x:s*(bw-.18),y:bwall/2,z}))));
- const sconceZ=[-55,-60.5,-66,-71.5,-77];
- inst(new THREE.IcosahedronGeometry(.17,1),bulbMat,sconceZ.flatMap(z=>[-1,1].map(s=>({x:s*(bw-.22),y:2.7,z}))));
- inst(new THREE.BoxGeometry(.12,.5,.12),wood,sconceZ.flatMap(z=>[-1,1].map(s=>({x:s*(bw-.1),y:2.35,z}))));
- for(const z of [-62.5,-69.5,-76.5])block(2.2,.16,.4,bulbMat,0,bapex-.25,z);
+ // Tunnel dressing: four smooth, evenly spaced arch frames, inset wall sconces and ceiling fixtures.
+ // Keep every decoration inside the widened bore and aligned to the same arch profile.
+ const bulbMat=new THREE.MeshStandardMaterial({color:0xffe1f1,emissive:0xff9fd0,emissiveIntensity:1.25,roughness:.28});
+ const wood=M(0x5b4766,.7,.1),ribZ=[-56,-63,-70,-77],ribRadius=bw-.18;
+ // Smooth curved ribs and matching vertical supports; all four frames share the same inset.
+ inst(new THREE.TorusGeometry(ribRadius,.13,12,48,Math.PI),wood,ribZ.map(z=>({x:0,y:bwall,z})));
+ inst(new THREE.BoxGeometry(.24,bwall,.26),wood,ribZ.flatMap(z=>[-1,1].map(side=>({x:side*ribRadius,y:bwall/2,z}))));
+ // Recess the glowing bulbs slightly from the side supports; backing plates sit behind each bulb.
+ const sconceZ=[-55,-60.5,-66,-71.5,-77],sconceX=bw-.38,plateX=bw-.12;
+ inst(new THREE.IcosahedronGeometry(.16,2),bulbMat,sconceZ.flatMap(z=>[-1,1].map(side=>({x:side*sconceX,y:2.7,z}))));
+ inst(new THREE.BoxGeometry(.14,.46,.18),wood,sconceZ.flatMap(z=>[-1,1].map(side=>({x:side*plateX,y:2.35,z}))));
+ // Compact ceiling fixtures stay centred above the clear walking path.
+ for(const z of [-62.5,-69.5,-76.5])block(1.8,.14,.32,bulbMat,0,bapex-.25,z);
  const tunnelInteriorLights=[];
- for(const z of [-61,-71]){const l=new THREE.PointLight(0xffc5e5,26,16);l.position.set(0,6.6,z);scene.add(l);tunnelInteriorLights.push(l)}
+ for(const z of [-57,-64,-71]){const l=new THREE.PointLight(0xffc5e5,20,19);l.position.set(0,bapex-.9,z);scene.add(l);tunnelInteriorLights.push(l)}
 
  // No tunnel name or sign boards.
 
