@@ -532,15 +532,16 @@ const tunnelSceneStart=scene.children.length;   // used by the tunnel and by the
  hillGeo.computeVertexNormals();
  // Exact mountain collision: use the same warped triangle geometry as the visible mountain.
  // This removes oversized box colliders and preserves the real arched tunnel opening.
+ let tunnelMountainCollider=null;
  if(physicsWorld&&CANNON.Trimesh){
   const collisionGeometry=hillGeo.index?hillGeo.toNonIndexed():hillGeo;
   const collisionPositions=collisionGeometry.attributes.position;
   const collisionVertices=Array.from(collisionPositions.array);
   const collisionIndices=Array.from({length:collisionPositions.count},(_,i)=>i);
-  const mountainBody=new CANNON.Body({mass:0,material:physicsMaterials.ground});
-  mountainBody.addShape(new CANNON.Trimesh(collisionVertices,collisionIndices));
-  mountainBody.position.set(0,0,hillBack);
-  physicsWorld.addBody(mountainBody);
+  tunnelMountainCollider=new CANNON.Body({mass:0,material:physicsMaterials.ground});
+  tunnelMountainCollider.addShape(new CANNON.Trimesh(collisionVertices,collisionIndices));
+  tunnelMountainCollider.position.set(0,0,hillBack);
+  physicsWorld.addBody(tunnelMountainCollider);
   if(collisionGeometry!==hillGeo)collisionGeometry.dispose();
  }
                                        // flat, faceted rock-and-grass look
@@ -610,6 +611,10 @@ const tunnelSceneStart=scene.children.length;   // used by the tunnel and by the
  // No separate invisible physics blocks are placed inside or across the tunnel.
  // The main city ground collider already provides the walkable floor.
  const tunnelMoveZ=5;
+ // Keep tunnel detection bounds and the mountain physics mesh aligned with the visible five-unit shift.
+ tunnelZone.front+=tunnelMoveZ;
+ tunnelZone.back+=tunnelMoveZ;
+ if(tunnelMountainCollider){tunnelMountainCollider.position.z+=tunnelMoveZ;tunnelMountainCollider.aabbNeedsUpdate=true;}
  // Shift every tunnel-built scene object five units toward the entrance gate.
  // Keep the point lights in an explicit list so their world-space positions are shifted
  // exactly once alongside the tunnel meshes and instanced fixtures.
