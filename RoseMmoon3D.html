@@ -343,19 +343,18 @@ function signText(title,subtitle,x,y,z,w,h){const canvas=document.createElement(
  block(19,.85,1.5,gateStone,0,9.35,-49);
  block(19.5,.22,1.8,gateGold,0,9.88,-49);
  block(16,.18,1.35,gatePink,0,8.82,-49);
- // Large centered RoseMmoon wordmark above the road opening.
- const gateCanvas=document.createElement('canvas');gateCanvas.width=1600;gateCanvas.height=360;
- const gateCtx=gateCanvas.getContext('2d');gateCtx.clearRect(0,0,1600,360);
+ // Entrance sign: official RoseMmoon logo and LUXURY CITY lettering on the visible front face.
+ const gateCanvas=document.createElement('canvas');gateCanvas.width=1600;gateCanvas.height=160;
+ const gateCtx=gateCanvas.getContext('2d');gateCtx.clearRect(0,0,1600,160);
  gateCtx.textAlign='center';gateCtx.textBaseline='middle';
- gateCtx.shadowColor='rgba(105,25,75,.35)';gateCtx.shadowBlur=0;
- gateCtx.fillStyle='#bd8a3b';gateCtx.font='bold 64px Georgia';
- gateCtx.fillText('LUXURY CITY',800,285);
+ gateCtx.shadowColor='rgba(105,25,75,.25)';gateCtx.shadowBlur=4;
+ gateCtx.fillStyle='#bd8a3b';gateCtx.font='bold 76px Georgia';
+ gateCtx.fillText('LUXURY CITY',800,80);
  const gateTexture=new THREE.CanvasTexture(gateCanvas);gateTexture.colorSpace=THREE.SRGBColorSpace;
- const gateLogo=new THREE.Mesh(new THREE.PlaneGeometry(11,2.5),new THREE.MeshBasicMaterial({map:gateTexture,transparent:true,side:THREE.DoubleSide,toneMapped:false}));
- gateLogo.position.set(0,9.35,-48.12);scene.add(gateLogo);
- // Official RoseMmoon logo above the unchanged LUXURY CITY lettering.
+ const gateTitle=new THREE.Mesh(new THREE.PlaneGeometry(8.2,.82),new THREE.MeshBasicMaterial({map:gateTexture,transparent:true,side:THREE.DoubleSide,toneMapped:false}));
+ gateTitle.position.set(0,9.12,-48.18);scene.add(gateTitle);
  const gateBrandLogo='https://d2ol7oe51mr4n9.cloudfront.net/user_3JYbYCHyy3naSeG6RhPtSZPxh49/48274dd3-504b-4d84-845f-9a40d8ea3748.png';
- logoLoader.load(gateBrandLogo,texture=>{texture.colorSpace=THREE.SRGBColorSpace;const aspect=texture.image.width/texture.image.height;const h=1.28,w=Math.min(8.2,h*aspect);const material=new THREE.MeshBasicMaterial({map:texture,transparent:true,side:THREE.DoubleSide,toneMapped:false});const brand=new THREE.Mesh(new THREE.PlaneGeometry(w,h),material);brand.position.set(0,9.78,-48.16);scene.add(brand);},undefined,error=>console.warn('Entrance gate logo could not load:',error));
+ logoLoader.load(gateBrandLogo,texture=>{texture.colorSpace=THREE.SRGBColorSpace;const aspect=texture.image.width/texture.image.height;const h=.78,w=Math.min(6.8,h*aspect);const material=new THREE.MeshBasicMaterial({map:texture,transparent:true,side:THREE.DoubleSide,toneMapped:false,depthTest:false});const brand=new THREE.Mesh(new THREE.PlaneGeometry(w,h),material);brand.position.set(0,9.52,-48.2);brand.renderOrder=20;scene.add(brand);},undefined,error=>console.warn('Entrance gate logo could not load:',error));
  let hlamp=new THREE.PointLight(0xffb4d9,10,18);hlamp.position.set(-8,4,-44);scene.add(hlamp);
 
 
