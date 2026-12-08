@@ -542,6 +542,25 @@ const rr=(a=0,b=1)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.l
 const addSolidRect=(x0,x1,z0,z1)=>citySolids.push({x0,x1,z0,z1});
 const addSolidCircle=(x,z,r)=>citySolids.push({cx:x,cz:z,r,x0:x-r,x1:x+r,z0:z-r,z1:z+r});
 const citySolidHit=(x,z,pad=0)=>{for(const o of citySolids){if(x<o.x0-pad||x>o.x1+pad||z<o.z0-pad||z>o.z1+pad)continue;if(o.r===undefined||Math.hypot(x-o.cx,z-o.cz)<o.r+pad)return true}return false};
+ // Pick clear grass patches in the park lawns, keeping spawns away from paths,
+ // shop fronts, props and one another.
+ const openParkSpawnPoint=(occupied=[],gap=3.2)=>{
+  for(let attempt=0;attempt<120;attempt++){
+   const side=Math.random()<.5?-1:1,x=side*(17.5+Math.random()*28),z=-7-Math.random()*70;
+   if((Math.abs(x-30.3)<12.5&&z>-34.3&&z<-21.1)||(Math.abs(x+30.3)<12.5&&z>-34.3&&z<-21.1))continue;
+   if(citySolidHit(x,z,1.65))continue;
+   if(occupied.some(o=>Math.hypot(x-o.x,z-o.z)<gap))continue;
+   return {x,z};
+  }
+  return null;
+ };
+ // Re-home the cats from their old fixed roadside/shop-side coordinates into
+ // separate open lawn patches before the pedestrians are created.
+ const catSpawned=[];
+ cityCats.forEach(cat=>{
+  const p=openParkSpawnPoint(catSpawned,4.2);
+  if(p){cat.g.position.set(p.x,0,p.z);catSpawned.push(p);}
+ });
 function cityPushOut(p){for(const o of citySolids){if(p.x<=o.x0||p.x>=o.x1||p.z<=o.z0||p.z>=o.z1)continue;
  if(o.r!==undefined){const dx=p.x-o.cx,dz=p.z-o.cz,d=Math.hypot(dx,dz);if(d>=o.r)continue;if(d<1e-4){p.x=o.cx+o.r;continue}p.x=o.cx+dx/d*o.r;p.z=o.cz+dz/d*o.r;continue}
  const a=p.x-o.x0,b=o.x1-p.x,c=p.z-o.z0,d=o.z1-p.z,m=Math.min(a,b,c,d);if(m===a)p.x=o.x0;else if(m===b)p.x=o.x1;else if(m===c)p.z=o.z0;else p.z=o.z1}}
@@ -1226,7 +1245,7 @@ for(let side of [-1,1]){
  for(let f=0;f<4;f++){let finger=new THREE.Mesh(new THREE.CapsuleGeometry(.012,.045,3,6),skin);finger.position.set((f-1.5)*.025,-.735,.025);finger.rotation.z=(f-1.5)*-.12;armPivot.add(finger)}
  limbs.push({legPivot,armPivot,side})
 }scene.add(g);return {g,body,limbs,faceEyes,blinkState:{nextBlink:performance.now()+Math.random()*2500,blinkStart:0},phase:Math.random()*Math.PI*2,originX:x,originZ:z,direction:Math.random()<.5?-1:1,speed:.65+Math.random()*.15,range:5,pause:0,lookPhase:0,lookBase:0}}
-function randomParkSpawnPoint(){for(let attempt=0;attempt<40;attempt++){const side=Math.random()<.5?-1:1;const x=side*(16+Math.random()*29);const z=Math.random()<.5?-10-Math.random()*11:-34-Math.random()*42;if(!(Math.abs(x-30.3)<12.5&&z>-34.3&&z<-21.1)&&!(Math.abs(x+30.3)<12.5&&z>-34.3&&z<-21.1))return {x,z};}return {x:19,z:-16};}
+function randomParkSpawnPoint(){const occupied=[...cityCats.map(c=>c.g.position),...women.map(w=>w.g.position)];return openParkSpawnPoint(occupied,4.2)||{x:19,z:-16};}
 let women=[];for(let i=0;i<7;i++){const p=randomParkSpawnPoint();women.push(npc(p.x,p.z));}
 // Main character 3D stand-in for the first playable build
 // ---- Player model (detailed anime idol): long legs, narrow waist, fitted satin bustier with big bows, real pleated mini skirt
