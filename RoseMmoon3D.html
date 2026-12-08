@@ -879,7 +879,7 @@ function streetLamp(x,z){let pole=new THREE.Mesh(new THREE.CylinderGeometry(.07,
  // Flower beds at the foot of the gate pillars, plus a pink garland under the gate beam and lanterns on top.
  // Gate-side flower beds removed to keep the tunnel approach clear.
  const garlandMat=M(0xffffff,.8);
- inst(new THREE.IcosahedronGeometry(.13,0),garlandMat,Array.from({length:19},(_,k)=>({x:-8.1+k*.9,y:8.75-Math.sin(k/18*Math.PI)*.22,z:-48.2,c:pick(flowerColors)})));
+ inst(new THREE.IcosahedronGeometry(.13,0),garlandMat,Array.from({length:19},(_,k)=>({x:-8.1+k*.9,y:8.75-Math.sin(k/18*Math.PI)*.22,z:-48.2,c:0xd7193f})));
  for(const gx of [-9,9]){ball(.3,lanternMat,gx,11.1,-49,1,1.2,1)}
  // Small pink hedges either side of the gate approach.
  // Tunnel-approach shrubs removed; keep both sides of the road clear.
