@@ -449,7 +449,7 @@ pave.needsUpdate=true;roadMat.needsUpdate=true;sidewalkMat.needsUpdate=true;gras
 // Hill with a real, walkable tunnel straight ahead of the entrance gate.
 // The hill is one extruded outline (a bell-shaped hill with a tunnel notch cut into its base), so the bore is true
 // hollow geometry: you walk through the hill and come out on the far side onto a plaza with a fountain.
-const tunnelZone={front:-53,back:-81.4,halfW:6.2};
+const tunnelZone={front:-53,back:-81.4,halfW:5.9};
 const tunnelSceneStart=scene.children.length;   // used by the tunnel and by the camera while you walk through it
 {
  const hillZFront=tunnelZone.front-.4,hillLen=30,halfW=54,hillH=27,hillBack=hillZFront-hillLen;   // wider, taller mountain barrier around the tunnel
@@ -2247,7 +2247,7 @@ playerRig.rotation.x=moving?(input.run?.035:.012):Math.sin(now*.0012)*.004;
 {const hs=moving?(input.run?1:.55):0,k=Math.min(1,dt*7);
  hairPivot.rotation.x+=((moving?(input.run?.16:.07):0)+Math.sin(now*.0016)*.012+(moving?Math.sin(gait*2)*.02*hs:0)-hairPivot.rotation.x)*k;
  hairPivot.rotation.z+=((moving?Math.sin(gait)*.05*hs:Math.sin(now*.0011)*.012)-hairPivot.rotation.z)*k}
-let orbitRadius=cameraDistance,focus=new THREE.Vector3(player.position.x,player.position.y+1.55,player.position.z),camTarget=new THREE.Vector3(player.position.x+Math.sin(cameraYaw)*Math.cos(cameraPitch)*orbitRadius,player.position.y+1.55+Math.sin(cameraPitch)*orbitRadius,player.position.z+Math.cos(cameraYaw)*Math.cos(cameraPitch)*orbitRadius);if(player.position.z<tunnelZone.front&&player.position.z>tunnelZone.back&&Math.abs(player.position.x)<tunnelZone.halfW&&camTarget.z<tunnelZone.front-.5){camTarget.x=THREE.MathUtils.clamp(camTarget.x,-3.5,3.5);camTarget.y=Math.min(camTarget.y,6.4)}const followSmooth=1-Math.exp(-14*dt);if(started&&!open)constrainCamera(focus,camTarget);camera.position.lerp(camTarget,followSmooth);if(started&&!open)constrainCamera(focus,camera.position);camera.lookAt(focus);// Decorative scenery animation removed.
+let orbitRadius=cameraDistance,focus=new THREE.Vector3(player.position.x,player.position.y+1.55,player.position.z),camTarget=new THREE.Vector3(player.position.x+Math.sin(cameraYaw)*Math.cos(cameraPitch)*orbitRadius,player.position.y+1.55+Math.sin(cameraPitch)*orbitRadius,player.position.z+Math.cos(cameraYaw)*Math.cos(cameraPitch)*orbitRadius);if(player.position.z<tunnelZone.front&&player.position.z>tunnelZone.back&&Math.abs(player.position.x)<tunnelZone.halfW&&camTarget.z<tunnelZone.front-.5){camTarget.x=THREE.MathUtils.clamp(camTarget.x,-3.3,3.3);camTarget.y=Math.min(camTarget.y,6.4)}const followSmooth=1-Math.exp(-14*dt);if(started&&!open)constrainCamera(focus,camTarget);camera.position.lerp(camTarget,followSmooth);if(started&&!open)constrainCamera(focus,camera.position);camera.lookAt(focus);// Decorative scenery animation removed.
 // Butterflies fly in individual loops, bank through turns, bob and flap both wings.
 catButterflies.forEach((b,j)=>{
  const t=now*b.speed+b.phase;
