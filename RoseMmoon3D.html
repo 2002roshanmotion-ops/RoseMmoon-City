@@ -1350,18 +1350,32 @@ function updateGardenLife(now){
   _gQ2.setFromAxisAngle(_gZ,-a);_gW.compose(_g0,_gQ2,_gU2);_gO.multiplyMatrices(_gM,_gW);wm.setMatrixAt(i*2+1,_gO);
  }
  wm.instanceMatrix.needsUpdate=true;bm.instanceMatrix.needsUpdate=true;
- // Real recorded fountain ambience: fades in near fountains and pauses when out of range.
+ // Real fountain recording with a gradual distance-based fade.
  const fs=fountainSound;
- if(fs.audio){let dmin=99;cityFountains.forEach(f=>{dmin=Math.min(dmin,Math.hypot(player.position.x-f.x,player.position.z-f.z))});
-  const near=THREE.MathUtils.clamp(1-(dmin-4)/30,0,1),on=fs.enabled&&started&&near>.015;
-  fs.audio.volume=on?Math.min(.85,near*near*.85):0;
-  if(on&&fs.audio.paused)fs.audio.play().catch(()=>{});
-  else if(!on&&!fs.audio.paused)fs.audio.pause();
+ if(fs.audio){
+  let dmin=Infinity;
+  cityFountains.forEach(f=>{dmin=Math.min(dmin,Math.hypot(player.position.x-f.x,player.position.z-f.z))});
+  const fade=THREE.MathUtils.clamp((dmin-4)/34,0,1);
+  const eased=fade*fade*(3-2*fade);
+  const target=fs.enabled&&started?(.85*(1-eased)):0;
+  const dt=fs.lastTime?Math.min(.1,Math.max(0,(now-fs.lastTime)/1000)):.016;
+  fs.lastTime=now;
+  const blend=1-Math.exp(-dt*1.35);
+  fs.currentVolume+=(target-fs.currentVolume)*blend;
+  fs.audio.volume=THREE.MathUtils.clamp(fs.currentVolume,0,.85);
+  if(target>.002&&fs.audio.paused&&!fs.playPending){
+   fs.playPending=true;
+   fs.audio.play().then(()=>{fs.playPending=false}).catch(()=>{fs.playPending=false});
+  }
+  if(target===0&&fs.currentVolume<.006){
+   fs.currentVolume=0;fs.audio.volume=0;
+   if(!fs.audio.paused)fs.audio.pause();
+  }
  }
 }
 // Actual field recording of a fountain, recorded at Kagyu Samye Ling, Scotland.
 // Source: Secretlondon, Wikimedia Commons, CC BY-SA 3.0.
-const fountainSound={audio:null,enabled:true};
+const fountainSound={audio:null,enabled:true,currentVolume:0,lastTime:0,playPending:false};
 function initGardenAudio(){
  if(fountainSound.audio)return;
  const audio=new Audio('https://upload.wikimedia.org/wikipedia/commons/5/54/Fountainnoise.ogg');
