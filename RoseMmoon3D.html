@@ -2147,7 +2147,23 @@ renderer.domElement.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse
 renderer.domElement.addEventListener('pointermove',e=>{if(lookPointer===e.pointerId){cameraYaw-=(e.clientX-lastLookX)*cameraSensitivity;cameraPitch+=(e.clientY-lastLookY)*cameraSensitivity*(invertCameraY?-1:1);cameraPitch=THREE.MathUtils.clamp(cameraPitch,-.08,1.25);lastLookX=e.clientX;lastLookY=e.clientY}});
 function endLook(e){if(lookPointer===e.pointerId)lookPointer=null}
 renderer.domElement.addEventListener('pointerup',endLook);renderer.domElement.addEventListener('pointercancel',endLook);
-let pid=null;const pad=$('pad'),nub=$('nub');function joy(e){let r=pad.getBoundingClientRect(),dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2,max=r.width*.34,k=Math.min(1,max/Math.max(1,Math.hypot(dx,dy)));input.x=dx*k/max;input.y=dy*k/max;nub.style.transform='translate('+dx*k+'px,'+dy*k+'px)'}pad.onpointerdown=e=>{e.preventDefault();pid=e.pointerId;pad.setPointerCapture(pid);joy(e)};pad.onpointermove=e=>{if(e.pointerId===pid)joy(e)};function clearJoystick(){pid=null;input.x=0;input.y=0;nub.style.transform='translate(0,0)'}function release(e){if(e.pointerId===pid)clearJoystick()}pad.onpointerup=release;pad.onpointercancel=release;pad.onlostpointercapture=clearJoystick;window.addEventListener('blur',clearJoystick);document.addEventListener('visibilitychange',()=>{if(document.hidden)clearJoystick()});$('run').onpointerdown=e=>{e.preventDefault();input.run=true};['pointerup','pointercancel','pointerleave'].forEach(ev=>$('run').addEventListener(ev,()=>input.run=false));$('jump').onpointerdown=e=>{e.preventDefault();if(physicsWorld&&playerBody){if(playerBody.position.y<=.9)jumpVelocity=7.2}else if(player.position.y<=.001)jumpVelocity=7.2};let keys={};addEventListener('keydown',e=>keys[e.key.toLowerCase()]=true);addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+let pid=null;const pad=$('pad'),nub=$('nub');function joy(e){let r=pad.getBoundingClientRect(),dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2,max=r.width*.34,k=Math.min(1,max/Math.max(1,Math.hypot(dx,dy)));input.x=dx*k/max;input.y=dy*k/max;nub.style.transform='translate('+dx*k+'px,'+dy*k+'px)'}pad.onpointerdown=e=>{e.preventDefault();pid=e.pointerId;pad.setPointerCapture(pid);joy(e)};pad.onpointermove=e=>{if(e.pointerId===pid)joy(e)};function clearJoystick(){pid=null;input.x=0;input.y=0;nub.style.transform='translate(0,0)'}function release(e){if(e.pointerId===pid)clearJoystick()}pad.onpointerup=release;pad.onpointercancel=release;pad.onlostpointercapture=clearJoystick;window.addEventListener('blur',clearJoystick);document.addEventListener('visibilitychange',()=>{if(document.hidden)clearJoystick()});$('run').onpointerdown=e=>{e.preventDefault();input.run=true};['pointerup','pointercancel','pointerleave'].forEach(ev=>$('run').addEventListener(ev,()=>input.run=false));$('jump').onpointerdown=e=>{e.preventDefault();if(physicsWorld&&playerBody){if(playerBody.position.y<=.9)jumpVelocity=7.2}else if(player.position.y<=.001)jumpVelocity=7.2};let keys={};
+function keyboardCanControl(e){const t=e.target;return !(t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)));}
+function triggerKeyboardJump(){if(physicsWorld&&playerBody){if(playerBody.position.y<=.9)jumpVelocity=7.2}else if(player.position.y<=.001)jumpVelocity=7.2}
+addEventListener('keydown',e=>{
+ if(!keyboardCanControl(e))return;
+ const k=e.key.toLowerCase();
+ if(k===' '||k==='arrowup'||k==='arrowdown'||k==='arrowleft'||k==='arrowright')e.preventDefault();
+ if(k===' '){if(!e.repeat)triggerKeyboardJump();keys.space=true;return;}
+ keys[k]=true;
+});
+addEventListener('keyup',e=>{
+ const k=e.key.toLowerCase();keys[k]=false;
+ if(k===' ')keys.space=false;
+});
+addEventListener('blur',()=>{keys={};input.run=false;});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){keys={};input.run=false;}});
+
 const FASHION_SHOP_URL='https://2002roshanmotion-ops.github.io/RoseMmoon-Fashion/';const HANDMADE_SHOP_URL='https://2002roshanmotion-ops.github.io/RoseMmoon-Handmade/';let started=false,open=false,last=performance.now(),selectedUrl=FASHION_SHOP_URL,selectedShop='fashion';
 // Settings panel: persisted graphics, camera, joystick and lighting preferences
 const settingDefaults={sound:true,quality:'medium',sensitivity:.008,invertY:false,joystickSize:100,timeMode:'day'};
@@ -2184,23 +2200,23 @@ window.__roseCityStart=()=>{if(started)return;started=true;initGardenAudio();cam
 $('visit').onclick=()=>location.href=selectedUrl;
 $('back').onclick=()=>{$('shop').style.display='none';open=false};
 $('playCat').onclick=()=>{if(!nearbyPlayCat||!started||open)return;const cat=nearbyPlayCat;if(!cat.ai)cat.ai={mode:'wander',timer:1,target:{x:cat.g.position.x,z:cat.g.position.z},speed:.7,alertCooldown:0};cat.ai.mode='playerPlay';cat.ai.timer=9;cat.ai.alertCooldown=10;cat.ai.playInteraction=true;cat.ai.hopPhase=Math.random()*Math.PI*2;cat.ai.circlePhase=Math.random()*Math.PI*2;$('playCat').classList.add('clicked');setTimeout(()=> $('playCat').classList.remove('clicked'),320);$('playCat').classList.remove('show');$('hint').textContent='Playing with your cat!';};$('enter').onclick=()=>{let fashion=Math.abs(player.position.x-30.3)<1.75&&player.position.z>-25.5&&player.position.z<-21.3;let handmade=Math.abs(player.position.x+30.3)<1.75&&player.position.z>-25.5&&player.position.z<-21.3;if(!fashion&&!handmade)return;selectedShop=fashion?'fashion':'handmade';selectedUrl=fashion?FASHION_SHOP_URL:HANDMADE_SHOP_URL;$('shopTitle').textContent=fashion?'RoseMmoon Fashion':'Rosemoon Handmade';$('shopTag').textContent=fashion?'Let Your Beauty Speak':'Handmade with Love';$('shopDescription').textContent=fashion?'Explore clothing, dresses and fashion collections.':'Explore handmade Fuji wire bouquets.';$('visit').textContent='START SHOPPING';$('shop').style.display='grid';open=true};
-function loop(now){requestAnimationFrame(loop);if(started)updatePlayerEyes(now);let dt=Math.max(0,Math.min((now-last)/1000,.04));last=now;updateCityTraffic(dt,now);updateNeighbourhood(now);if(started&&!open){let x=input.x+(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),y=input.y+(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0),len=Math.hypot(x,y);if(len>1){x/=len;y/=len}let moveX=0,moveZ=0;if(len>.06){let sp=input.run?12.5:5.8;moveX=x*Math.cos(cameraYaw)+y*Math.sin(cameraYaw);moveZ=-x*Math.sin(cameraYaw)+y*Math.cos(cameraYaw);let targetYaw=Math.atan2(moveX,moveZ),angleDelta=Math.atan2(Math.sin(targetYaw-player.rotation.y),Math.cos(targetYaw-player.rotation.y));player.rotation.y+=angleDelta*Math.min(1,dt*12)}let moving=len>.06,walkRate=input.run?17:8.5,gait=now*.001*walkRate;
+function loop(now){requestAnimationFrame(loop);if(started)updatePlayerEyes(now);let dt=Math.max(0,Math.min((now-last)/1000,.04));last=now;updateCityTraffic(dt,now);updateNeighbourhood(now);if(started&&!open){let x=input.x+(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),y=input.y+(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0),len=Math.hypot(x,y);if(len>1){x/=len;y/=len}let moveX=0,moveZ=0;if(len>.06){let sp=(input.run||keys.shift)?12.5:5.8;moveX=x*Math.cos(cameraYaw)+y*Math.sin(cameraYaw);moveZ=-x*Math.sin(cameraYaw)+y*Math.cos(cameraYaw);let targetYaw=Math.atan2(moveX,moveZ),angleDelta=Math.atan2(Math.sin(targetYaw-player.rotation.y),Math.cos(targetYaw-player.rotation.y));player.rotation.y+=angleDelta*Math.min(1,dt*12)}let moving=len>.06,walkRate=(input.run||keys.shift)?17:8.5,gait=now*.001*walkRate;
 if(physicsWorld&&playerBody){
- const speed=input.run?12.5:5.8;
+ const speed=(input.run||keys.shift)?12.5:5.8;
  if(moving)playerBody.wakeUp();playerBody.velocity.x=moving?moveX*speed:0;playerBody.velocity.z=moving?moveZ*speed:0;if(!moving){playerBody.velocity.x=0;playerBody.velocity.z=0;playerBody.angularVelocity.set(0,0,0)}
  if(jumpVelocity>0){playerBody.velocity.y=jumpVelocity;jumpVelocity=0}
  physicsWorld.step(1/60,dt,4);
  player.position.set(playerBody.position.x,Math.max(0,playerBody.position.y-.85),playerBody.position.z);
  if(playerBody.position.y<=.87&&playerBody.velocity.y<0)playerBody.velocity.y=0;
 }else{
- if(moving){let sp=input.run?12.5:5.8;player.position.x=THREE.MathUtils.clamp(player.position.x+moveX*sp*dt,-62,62);player.position.z=THREE.MathUtils.clamp(player.position.z+moveZ*sp*dt,-95,35)}
+ if(moving){let sp=(input.run||keys.shift)?12.5:5.8;player.position.x=THREE.MathUtils.clamp(player.position.x+moveX*sp*dt,-62,62);player.position.z=THREE.MathUtils.clamp(player.position.z+moveZ*sp*dt,-95,35)}
  if(jumpVelocity!==0||player.position.y>0){jumpVelocity-=18*dt;player.position.y=Math.max(0,player.position.y+jumpVelocity*dt);if(player.position.y===0)jumpVelocity=0}
 }
 // Coordinated gait: opposite arm/leg swings, subtle step lift, hip sway and run lean.
 const gaitWave=Math.sin(gait),gaitLift=Math.max(0,Math.cos(gait));
 limbs.forEach(l=>{
- const swing=moving?gaitWave*(input.run?1.02:.78)*l.side:Math.sin(now*.0015)*.012*l.side;
- const lift=moving?gaitLift*(input.run?.045:.025):0;
+ const swing=moving?gaitWave*((input.run||keys.shift)?1.02:.78)*l.side:Math.sin(now*.0015)*.012*l.side;
+ const lift=moving?gaitLift*((input.run||keys.shift)?.045:.025):0;
  l.legPivot.rotation.x=swing;
  l.legPivot.rotation.z=moving?Math.sin(gait)*.035*l.side:Math.sin(now*.0012)*.004*l.side;
  l.legPivot.position.y=l.hipY+lift;   // keep each leg on its own hip height (the detailed player's hips are at 1.12, not 0.55)
