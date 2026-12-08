@@ -352,31 +352,24 @@ function signText(title,subtitle,x,y,z,w,h){const canvas=document.createElement(
  // Slim gold edging frames the signboard.
  block(21,.065,.09,gateGold,0,18.65,-48.205);
  block(21,.065,.09,gateGold,0,10.95,-48.205);
- // Multicolor RGB LED bulbs run around the signboard frame in a smooth color cycle.
- const gateLedMaterials=[];
- const gateLedGeometry=new THREE.SphereGeometry(.105,12,10);
- function addGateLed(x,y,index){
-  const mat=new THREE.MeshStandardMaterial({color:0xffffff,emissive:0xffffff,emissiveIntensity:1.8,roughness:.25,metalness:0});
-  const bulb=new THREE.Mesh(gateLedGeometry,mat);bulb.position.set(x,y,-48.08);scene.add(bulb);
-  gateLedMaterials.push({mat,index});
+ // A single continuous animated RGB border line replaces the individual glowing bulbs.
+ const gateBorderMaterial=new THREE.MeshBasicMaterial({color:0xff4fae});
+ function addGateBorderSegment(x1,y1,x2,y2){
+  const start=new THREE.Vector3(x1,y1,-48.08),end=new THREE.Vector3(x2,y2,-48.08);
+  const direction=new THREE.Vector3().subVectors(end,start);
+  const segment=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,direction.length(),8),gateBorderMaterial);
+  segment.position.copy(start).add(end).multiplyScalar(.5);
+  segment.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),direction.normalize());
+  scene.add(segment);
  }
  function updateGateLeds(now){
-  for(const led of gateLedMaterials){
-   const hue=(now*.000055+led.index*.027)%1;
-   led.mat.color.setHSL(hue,.95,.58);
-   led.mat.emissive.setHSL(hue,.95,.42);
-  }
+  gateBorderMaterial.color.setHSL((now*.000055)%1,.95,.58);
  }
- // Place animated LED bulbs along all four sides of the signboard's front frame.
- let gateLedIndex=0;
- for(let x=-10.25;x<=10.251;x+=.72){
-  addGateLed(x,18.65,gateLedIndex++);
-  addGateLed(x,10.95,gateLedIndex++);
- }
- for(let y=11.65;y<18.3;y+=.72){
-  addGateLed(-10.5,y,gateLedIndex++);
-  addGateLed(10.5,y,gateLedIndex++);
- }
+ // Four connected straight segments form one clean border around the signboard.
+ addGateBorderSegment(-10.5,10.95,10.5,10.95);
+ addGateBorderSegment(10.5,10.95,10.5,18.65);
+ addGateBorderSegment(10.5,18.65,-10.5,18.65);
+ addGateBorderSegment(-10.5,18.65,-10.5,10.95);
  const gateCanvas=document.createElement('canvas');gateCanvas.width=2000;gateCanvas.height=220;
  const gateCtx=gateCanvas.getContext('2d');gateCtx.clearRect(0,0,2000,220);
  const gateBrandLogo='https://d2ol7oe51mr4n9.cloudfront.net/user_3JYbYCHyy3naSeG6RhPtSZPxh49/48274dd3-504b-4d84-845f-9a40d8ea3748.png';
