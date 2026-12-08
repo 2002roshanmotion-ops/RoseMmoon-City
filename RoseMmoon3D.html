@@ -576,8 +576,13 @@ function plantTree(x,y,z,s=1,{sakura=Math.random()<.3,far=false,shadow=true,soli
  const limbCount=far?4:6;
  for(let k=0;k<limbCount;k++){
   const a=k/limbCount*Math.PI*2+rr(-.22,.22),level=(.48+rr(0,.78))*s,len=(far?1.05:1.35)*s*rr(.78,1.18),rise=len*rr(.52,.82);
-  const ex=Math.cos(a)*len,ez=Math.sin(a)*len;
-  plants.branches.push({x:x+ex*.48,y:y+level+rise*.48,z:z+ez*.48,sx:.115*s,sy:Math.hypot(len,rise),sz:.115*s,rx:Math.atan2(ez,rise),rz:-Math.atan2(ex,rise)});
+  const ex=Math.cos(a)*len,ez=Math.sin(a)*len,limbLength=Math.hypot(len,rise);
+  // Broad, tapered structural limbs with visible secondary forks; avoid thin straight twig silhouettes.
+  plants.branches.push({x:x+ex*.48,y:y+level+rise*.48,z:z+ez*.48,sx:(far?.27:.34)*s,sy:limbLength,sz:(far?.27:.34)*s,rx:Math.atan2(ez,rise),rz:-Math.atan2(ex,rise)});
+  for(const side of [-1,1]){
+   const forkA=a+side*rr(.42,.72),forkLen=len*rr(.38,.55),forkRise=forkLen*rr(.72,1.02),forkX=ex*.58+Math.cos(forkA)*forkLen*.5,forkZ=ez*.58+Math.sin(forkA)*forkLen*.5;
+   plants.branches.push({x:x+forkX,y:y+level+rise*.58+forkRise*.45,z:z+forkZ,sx:(far?.13:.17)*s,sy:Math.hypot(forkLen,forkRise),sz:(far?.13:.17)*s,rx:Math.atan2(Math.sin(forkA)*forkLen,forkRise),rz:-Math.atan2(Math.cos(forkA)*forkLen,forkRise)});
+  }
  }
  // Root flares make the trunk sit naturally into the ground instead of ending as a straight cylinder.
  for(let k=0;k<4;k++){const a=k*Math.PI/2+rr(-.18,.18),len=.55*s;plants.branches.push({x:x+Math.cos(a)*len*.34,y:y+.16*s,z:z+Math.sin(a)*len*.34,sx:.16*s,sy:len,sz:.16*s,rx:Math.atan2(Math.sin(a),2.8),rz:-Math.atan2(Math.cos(a),2.8)});}
@@ -604,7 +609,7 @@ function flowerPatch(x,z,n=6,r=.9,y=.14){
 function tuft(x,y,z,s=1){plants.tufts.push({x,y,z,sx:s,sy:rr(.7,1.5)*s,sz:s,rz:rr(-.25,.25),c:pick(grassColors)})}
 function flushPlants(){
  inst(new THREE.CylinderGeometry(.17,.31,2.4,9),M(0x76513d,.96),plants.trunks);
- inst(new THREE.CylinderGeometry(.055,.13,1,6),M(0x694632,.98),plants.branches);
+ inst(new THREE.CylinderGeometry(.22,.48,1,8),M(0x694632,.98),plants.branches);
  inst(new THREE.IcosahedronGeometry(1,1),M(0xffffff,.9),plants.crowns);
  inst(new THREE.CircleGeometry(1,12).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0x2a1830,transparent:true,opacity:.16,depthWrite:false}),plants.shadows);
  inst(new THREE.CircleGeometry(.14,5).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0xffffff,side:THREE.DoubleSide}),plants.petals);
