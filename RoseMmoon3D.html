@@ -1246,7 +1246,7 @@ for(let side of [-1,1]){
  limbs.push({legPivot,armPivot,side})
 }scene.add(g);return {g,body,limbs,faceEyes,blinkState:{nextBlink:performance.now()+Math.random()*2500,blinkStart:0},phase:Math.random()*Math.PI*2,originX:x,originZ:z,direction:Math.random()<.5?-1:1,speed:.65+Math.random()*.15,range:5,pause:0,lookPhase:0,lookBase:0}}
 function randomParkSpawnPoint(){const occupied=[...cityCats.map(c=>c.g.position),...women.map(w=>w.g.position)];return openParkSpawnPoint(occupied,4.2)||{x:19,z:-16};}
-let women=[];for(let i=0;i<7;i++){const p=randomParkSpawnPoint();women.push(npc(p.x,p.z));}
+let women=[];for(let i=0;i<10;i++){const p=randomParkSpawnPoint();women.push(npc(p.x,p.z));}
 // Main character 3D stand-in for the first playable build
 // ---- Player model (detailed anime idol): long legs, narrow waist, fitted satin bustier with big bows, real pleated mini skirt
 // with a ruffled hem and pearl chains, flared knee-high patent boots with laces, bow and tassels, voluminous wavy hair with
