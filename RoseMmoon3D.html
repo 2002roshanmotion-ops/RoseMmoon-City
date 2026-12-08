@@ -367,8 +367,6 @@ function signText(title,subtitle,x,y,z,w,h){const canvas=document.createElement(
  const gateBrandLogo='https://d2ol7oe51mr4n9.cloudfront.net/user_3JYbYCHyy3naSeG6RhPtSZPxh49/48274dd3-504b-4d84-845f-9a40d8ea3748.png';
  logoLoader.load(gateBrandLogo,texture=>{texture.colorSpace=THREE.SRGBColorSpace;const aspect=texture.image.width/texture.image.height;const h=7.2,w=Math.min(21,h*aspect);const material=new THREE.MeshBasicMaterial({map:texture,transparent:true,side:THREE.DoubleSide,toneMapped:false,depthTest:false});const brand=new THREE.Mesh(new THREE.PlaneGeometry(w,h),material);brand.position.set(0,14.75,-48.22);brand.renderOrder=20;scene.add(brand);},undefined,error=>console.warn('Entrance gate logo could not load:',error));
  // Brighter, wider soft pink-and-gold lighting helps the landmark sign stand out at distance.
- const gatePinkGlow=new THREE.PointLight(0xffb4d9,8,22);gatePinkGlow.position.set(-6,12.5,-44.5);scene.add(gatePinkGlow);
- const gateGoldGlow=new THREE.PointLight(0xffd99a,7,22);gateGoldGlow.position.set(6,12.5,-44.5);scene.add(gateGoldGlow);
  let hlamp=new THREE.PointLight(0xffb4d9,10,18);hlamp.position.set(-8,4,-44);scene.add(hlamp);
 
 
