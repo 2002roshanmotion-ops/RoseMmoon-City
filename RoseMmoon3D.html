@@ -26,7 +26,7 @@ setTimeout(()=>{if(!window.__roseCityReady)window.__roseLoadError('The 3D world 
 </script>
 <div id="welcome"><div class="panel"><h2>RoseMmoon City</h2><p>Welcome to your pink luxury shopping district. Explore the boulevard and find the RoseMmoon Fashion boutique.</p><button class="btn" id="start">ENTER CITY</button><p class="muted">Use the touch pad to walk. Tap RUN to move faster.</p></div></div>
 <div id="shop"><div class="panel"><h2 id="shopTitle">RoseMmoon</h2><p id="shopTag">Choose your destination</p><p id="shopDescription">Visit one of the two RoseMmoon stores.</p><button class="btn" id="visit">START SHOPPING</button><p><button class="btn" id="back" style="background:#96718a;box-shadow:0 5px #705268">BACK TO CITY</button></p></div></div>
-<div id="hud"><div id="brand">♛ RoseMmoon City</div><div id="hint">Explore the city and find either RoseMmoon boutique</div><div id="pad"><div id="nub"></div></div><div id="actions"><button id="run">RUN</button><button id="jump">JUMP</button></div><button id="enter">ENTER BOUTIQUE</button><button id="playCat">🐾 PLAY WITH CAT</button><button id="settingsBtn">⚙ SETTINGS</button></div><div id="settings"><div class="panel"><h2>City Settings</h2><div class="setting"><label for="quality">Graphics quality</label><select id="quality"><option value="low">Low — smoother performance</option><option value="medium">Medium — balanced</option><option value="high">High — best detail</option></select></div><div class="setting"><label for="sensitivity">Camera sensitivity <span id="sensValue">0.8×</span></label><input id="sensitivity" type="range" min="0.003" max="0.020" step="0.001" value="0.008"></div><div class="setting"><label for="invertY">Invert vertical camera</label><input id="invertY" type="checkbox"></div><div class="setting"><label for="joystickSize">Joystick size <span id="joyValue">100%</span></label><input id="joystickSize" type="range" min="80" max="130" step="5" value="100"></div><div class="setting"><label for="timeMode">Environment lighting</label><select id="timeMode"><option value="day">Day</option><option value="sunset">Sunset</option><option value="night">Night</option></select></div><div class="settingBtns"><button class="btn" id="fullscreenBtn">FULL SCREEN</button><button class="btn" id="resetSettings" style="background:#96718a;box-shadow:0 5px #705268">RESET</button></div><p class="settingNote">Settings save automatically on this device. Full-screen support depends on your browser.</p><button class="btn" id="closeSettings" style="width:100%;margin-top:10px">CLOSE SETTINGS</button></div></div>
+<div id="hud"><div id="brand">♛ RoseMmoon City</div><div id="hint">Explore the city and find either RoseMmoon boutique</div><div id="pad"><div id="nub"></div></div><div id="actions"><button id="run">RUN</button><button id="jump">JUMP</button></div><button id="enter">ENTER BOUTIQUE</button><button id="playCat">🐾 PLAY WITH CAT</button><button id="settingsBtn">⚙ SETTINGS</button></div><div id="settings"><div class="panel"><h2>City Settings</h2><div class="setting"><label for="quality">Graphics quality</label><select id="quality"><option value="low">Low — smoother performance</option><option value="medium">Medium — balanced</option><option value="high">High — best detail</option></select></div><div class="setting"><label for="sensitivity">Camera sensitivity <span id="sensValue">0.8×</span></label><input id="sensitivity" type="range" min="0.003" max="0.020" step="0.001" value="0.008"></div><div class="setting"><label for="invertY">Invert vertical camera</label><input id="invertY" type="checkbox"></div><div class="setting"><label for="soundOn">Garden sounds</label><input id="soundOn" type="checkbox" checked></div><div class="setting"><label for="joystickSize">Joystick size <span id="joyValue">100%</span></label><input id="joystickSize" type="range" min="80" max="130" step="5" value="100"></div><div class="setting"><label for="timeMode">Environment lighting</label><select id="timeMode"><option value="day">Day</option><option value="sunset">Sunset</option><option value="night">Night</option></select></div><div class="settingBtns"><button class="btn" id="fullscreenBtn">FULL SCREEN</button><button class="btn" id="resetSettings" style="background:#96718a;box-shadow:0 5px #705268">RESET</button></div><p class="settingNote">Settings save automatically on this device. Full-screen support depends on your browser.</p><button class="btn" id="closeSettings" style="width:100%;margin-top:10px">CLOSE SETTINGS</button></div></div>
 <script>
 /* Prevent browser page zoom on repeated taps, pinch gestures and trackpad zoom. */
 (function(){
@@ -175,11 +175,16 @@ makeCuteCat(8,-65,0xc9a9b9,0xf5c56b);
  }
  let physicsWorld=null,playerBody=null;
 const physicsMaterials={ground:null,player:null};
-function makeStaticCollider(x,y,z,w,h,d){
+function makeStaticCylinder(x,y,z,r,h,seg=20){
+ if(!physicsWorld)return;
+ const body=new CANNON.Body({mass:0,material:physicsMaterials.ground});
+ body.addShape(new CANNON.Cylinder(r,r,h,seg));body.position.set(x,y,z);physicsWorld.addBody(body);
+}
+function makeStaticCollider(x,y,z,w,h,d,ry=0){
  if(!physicsWorld)return;
  const body=new CANNON.Body({mass:0,material:physicsMaterials.ground});
  body.addShape(new CANNON.Box(new CANNON.Vec3(w/2,h/2,d/2)));
- body.position.set(x,y,z);physicsWorld.addBody(body);
+ body.position.set(x,y,z);if(ry)body.quaternion.setFromAxisAngle(new CANNON.Vec3(0,1,0),ry);physicsWorld.addBody(body);
 }
 if(CANNON){
  physicsWorld=new CANNON.World({gravity:new CANNON.Vec3(0,-19.62,0)});
@@ -391,6 +396,14 @@ function inst(geo,mat,items){
  m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true;scene.add(m);return m;
 }
 const rr=(a=0,b=1)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)];
+// Solid obstacles for walkers (pedestrians, cats): rectangles and circles on the ground plane. The player collides through cannon bodies instead.
+const citySolids=[];
+const addSolidRect=(x0,x1,z0,z1)=>citySolids.push({x0,x1,z0,z1});
+const addSolidCircle=(x,z,r)=>citySolids.push({cx:x,cz:z,r,x0:x-r,x1:x+r,z0:z-r,z1:z+r});
+const citySolidHit=(x,z,pad=0)=>{for(const o of citySolids){if(x<o.x0-pad||x>o.x1+pad||z<o.z0-pad||z>o.z1+pad)continue;if(o.r===undefined||Math.hypot(x-o.cx,z-o.cz)<o.r+pad)return true}return false};
+function cityPushOut(p){for(const o of citySolids){if(p.x<=o.x0||p.x>=o.x1||p.z<=o.z0||p.z>=o.z1)continue;
+ if(o.r!==undefined){const dx=p.x-o.cx,dz=p.z-o.cz,d=Math.hypot(dx,dz);if(d>=o.r)continue;if(d<1e-4){p.x=o.cx+o.r;continue}p.x=o.cx+dx/d*o.r;p.z=o.cz+dz/d*o.r;continue}
+ const a=p.x-o.x0,b=o.x1-p.x,c=p.z-o.z0,d=o.z1-p.z,m=Math.min(a,b,c,d);if(m===a)p.x=o.x0;else if(m===b)p.x=o.x1;else if(m===c)p.z=o.z0;else p.z=o.z1}}
 function canvasTex(draw,size,rx,ry){const cv=document.createElement('canvas');cv.width=cv.height=size;draw(cv.getContext('2d'),size);const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx,ry);t.anisotropy=2;return t}
 // Textures tinted by the existing material colours: paving tiles, asphalt grain, pavement stones and meadow grass.
 pave.map=canvasTex((c,s)=>{c.fillStyle='#d6b6c8';c.fillRect(0,0,s,s);for(let i=0;i<4;i++)for(let j=0;j<4;j++){const v=244+Math.floor(Math.random()*12);c.fillStyle='rgb('+v+','+(v-3)+','+v+')';c.fillRect(i*s/4+2,j*s/4+2,s/4-4,s/4-4)}},256,13,13);
@@ -401,8 +414,10 @@ grassMat.map=canvasTex((c,s)=>{c.fillStyle='#fff';c.fillRect(0,0,s,s);for(let k=
 // Plants (trees, shrubs, flowers, grass tufts) are collected here and built as instanced meshes by flushPlants().
 const plants={trunks:[],crowns:[],shadows:[],petals:[],shrubs:[],flowers:[],tufts:[]};
 const leafColors=[0x5fa06f,0x74b07f,0x4a8f64,0x8cc08a],sakuraColors=[0xffc4de,0xf9a9cc,0xffd9e8],flowerColors=[0xff8fc8,0xffffff,0xffe28a,0xc9a8ff,0xff7aa8],grassColors=[0x6fae73,0x86c086,0x5b9a68];
-function plantTree(x,y,z,s=1,{sakura=Math.random()<.3,far=false,shadow=true}={}){
+function plantTree(x,y,z,s=1,{sakura=Math.random()<.3,far=false,shadow=true,solid=true}={}){
  plants.trunks.push({x,y:y+1.2*s,z,sx:s,sy:s,sz:s});
+ // The trunk blocks the player (physics box) and walkers (circle). Trees up on the hill or outside the meadow are only scenery.
+ if(solid&&y<.4&&Math.abs(x)<75&&z>-100&&z<40){makeStaticCollider(x,1.2*s,z,.62*s,2.4*s,.62*s);addSolidCircle(x,z,.36*s)}
  const cols=sakura?sakuraColors:leafColors,c0=pick(cols);
  const blobs=far?[[0,3.5,0,1.7],[.9,2.9,-.3,1.2]]:[[0,3.5,0,1.7],[-.95,2.9,.3,1.2],[.9,3,-.35,1.25]];
  blobs.forEach(([bx,by,bz,br],k)=>plants.crowns.push({x:x+bx*s,y:y+by*s,z:z+bz*s,sx:br*s,sy:br*s*.88,sz:br*s,ry:rr(0,6),c:k?pick(cols):c0}));
@@ -1046,9 +1061,7 @@ const V3=(x,y,z)=>new THREE.Vector3(x,y,z);
 // striped awnings, signs and café tables; a blossom grove with a pergola behind the boutique; and a hedge-and-tree edge along the ring road.
 // Everything is merged or instanced (a handful of draw calls). Solid parts are registered in citySolids so pedestrians and cats walk around
 // them, and they get physics colliders so the player cannot walk through them.
-const citySolids=[],cityFountains=[];
-const citySolidHit=(x,z,pad=0)=>{for(const r of citySolids)if(x>r.x0-pad&&x<r.x1+pad&&z>r.z0-pad&&z<r.z1+pad)return true;return false};
-function cityPushOut(p){for(const r of citySolids)if(p.x>r.x0&&p.x<r.x1&&p.z>r.z0&&p.z<r.z1){const a=p.x-r.x0,b=r.x1-p.x,c=p.z-r.z0,d=r.z1-p.z,m=Math.min(a,b,c,d);if(m===a)p.x=r.x0;else if(m===b)p.x=r.x1;else if(m===c)p.z=r.z0;else p.z=r.z1}}
+const cityFountains=[],citySeats=[];
 const _cityObj=new THREE.Object3D();
 function buildNeighbourhood(){
  const UBOX=new THREE.BoxGeometry(1,1,1),CYL=new THREE.CylinderGeometry(1,1,1,16),ROOF=new THREE.ConeGeometry(1,1,4).rotateY(Math.PI/4),LAMP=new THREE.SphereGeometry(.26,10,8),B=new Batch(scene);
@@ -1101,8 +1114,8 @@ function buildNeighbourhood(){
   B.add(ROOF,mRoof,T(cx,h+.28+1.05,cz,(w+.9)/1.4142,2.1,(d+.9)/1.4142));bx(mStone,cx+w*.28,h+2.0,cz+1,.9,1.8,.9);
   makeStaticCollider(cx,h/2,cz,w,h,d);citySolids.push({x0:cx-w/2-.3,x1:cx+w/2+.3,z0:cz-d/2-.3,z1:cz+d/2+.3});
   // café table set on the pavement in front
-  for(const tx of [cx-ds*w*.2,cx-ds*w*.02]){const tz=zf-3.1;cy(mStone,tx,.78,tz,.6,.07);cy(mGold,tx,.4,tz,.07,.8);cy(mGold,tx,.04,tz,.3,.06);
-   for(const a of [.7,3.8]){const px=tx+Math.cos(a)*.95,pz=tz+Math.sin(a)*.95;bx(mDoor,px,.5,pz,.46,.07,.46);cy(mGold,px,.25,pz,.04,.5);bx(mDoor,px+Math.cos(a)*.2,.82,pz+Math.sin(a)*.2,.46,.3,.05,-a+Math.PI/2)}}
+  for(const tx of [cx-ds*w*.2,cx-ds*w*.02]){const tz=zf-3.1;cy(mStone,tx,.78,tz,.6,.07);cy(mGold,tx,.4,tz,.07,.8);cy(mGold,tx,.04,tz,.3,.06);addSolidCircle(tx,tz,.7);makeStaticCylinder(tx,.4,tz,.55,.8,12);
+   for(const a of [.7,3.8]){const px=tx+Math.cos(a)*.95,pz=tz+Math.sin(a)*.95;bx(mDoor,px,.5,pz,.46,.07,.46);cy(mGold,px,.25,pz,.04,.5);bx(mDoor,px+Math.cos(a)*.2,.82,pz+Math.sin(a)*.2,.46,.3,.05,-a+Math.PI/2);{const fx=(tx-px)/.95,fz=(tz-pz)/.95;addSeat(px,pz,Math.atan2(fx,fz),.535,'cafe',Math.sign(cx),px-fz*.95,pz+fx*.95)}}}
   plantShrub(cx+ds*(w/2-.4),0,zf-1.6,.9);
  };
 
@@ -1127,15 +1140,15 @@ function buildNeighbourhood(){
   B.add(new THREE.SphereGeometry(.2,12,10),mGold,T(cx,3.0,cz));
   flat(new THREE.CircleGeometry(3.4,40),waterM,cx,.5,cz);flat(new THREE.CircleGeometry(1.6,28),waterM,cx,1.86,cz);
   const drops=new THREE.InstancedMesh(new THREE.SphereGeometry(.075,6,5),dropM,24);drops.frustumCulled=false;scene.add(drops);cityFountains.push({x:cx,z:cz,drops});
-  makeStaticCollider(cx,.6,cz,7.6,1.2,7.6);citySolids.push({x0:cx-3.9,x1:cx+3.9,z0:cz-3.9,z1:cz+3.9});
+  makeStaticCylinder(cx,.6,cz,3.8,1.2,24);addSolidCircle(cx,cz,3.95);
   // ---- benches, planters and lamps around the plaza (the side facing the avenue stays open for the path) ----
   const towardAvenue=s>0?Math.PI:0;
   for(let k=0;k<6;k++){const a=k*Math.PI/3,da=Math.abs(Math.atan2(Math.sin(a-towardAvenue),Math.cos(a-towardAvenue)));
    if(da>.3){const px=cx+Math.cos(a)*7.4,pz=cz+Math.sin(a)*7.4,ry=Math.atan2(-Math.cos(a),-Math.sin(a));
     const lx=(dx,dz)=>[px+dx*Math.cos(ry)+dz*Math.sin(ry),pz-dx*Math.sin(ry)+dz*Math.cos(ry)];
     bx(mWood,px,.52,pz,2.1,.1,.6,ry);{const [qx,qz]=lx(0,-.28);bx(mWood,qx,.9,qz,2.1,.5,.08,ry)}
-    for(const dx of [-.85,.85]){const [qx,qz]=lx(dx,0);bx(mGold,qx,.26,qz,.1,.52,.5,ry)}}
-   const b=a+Math.PI/6,qx=cx+Math.cos(b)*5.9,qz=cz+Math.sin(b)*5.9;cy(mStone,qx,.22,qz,1.25,.44);cy(mSoil,qx,.43,qz,1.1,.04);flowerPatch(qx,qz,8,.85,.55);plantShrub(qx,.3,qz,.8);
+    for(const dx of [-.85,.85]){const [qx,qz]=lx(dx,0);bx(mGold,qx,.26,qz,.1,.52,.5,ry)}for(const sx of [-.5,.5]){const [qx,qz]=lx(sx,-.02);addSeat(qx,qz,ry,.57,'bench',s)}}
+   const b=a+Math.PI/6,qx=cx+Math.cos(b)*5.9,qz=cz+Math.sin(b)*5.9;cy(mStone,qx,.22,qz,1.25,.44);cy(mSoil,qx,.43,qz,1.1,.04);addSolidCircle(qx,qz,1.3);makeStaticCylinder(qx,.22,qz,1.25,.44,16);flowerPatch(qx,qz,8,.85,.55);plantShrub(qx,.3,qz,.8);
    lampPost(cx+Math.cos(b)*9.1,cz+Math.sin(b)*9.1);
   }
   // ---- rose beds and corner trees on the garden lawn ----
@@ -1152,8 +1165,8 @@ function buildNeighbourhood(){
   for(const dz of [-2,2])bx(mPost,X(pu),3.4,pz+dz,6.9,.22,.3);
   for(let k=0;k<9;k++)bx(mDoor,X(pu-3+k*.75),3.58,pz,.16,.1,4.6);
   for(let k=0;k<10;k++)plants.flowers.push({x:X(pu+rr(-3.2,3.2)),y:3.72+rr(0,.14),z:pz+rr(-2.2,2.2),sx:rr(1,1.8),sy:rr(1,1.8),sz:rr(1,1.8),c:pick(flowerColors)});
-  cy(mStone,X(pu),.8,pz,.7,.08);cy(mGold,X(pu),.4,pz,.08,.8);
-  for(const a of [0,Math.PI]){bx(mWood,X(pu)+Math.cos(a)*1.5,.45,pz,.5,.08,1.6);bx(mWood,X(pu)+Math.cos(a)*1.75,.8,pz,.1,.5,1.6);for(const dz of [-.6,.6])bx(mGold,X(pu)+Math.cos(a)*1.5,.22,pz+dz,.4,.44,.08)}
+  cy(mStone,X(pu),.8,pz,.7,.08);cy(mGold,X(pu),.4,pz,.08,.8);addSolidCircle(X(pu),pz,.8);makeStaticCylinder(X(pu),.4,pz,.6,.8,12);
+  for(const a of [0,Math.PI]){bx(mWood,X(pu)+Math.cos(a)*1.5,.45,pz,.5,.08,1.6);bx(mWood,X(pu)+Math.cos(a)*1.75,.8,pz,.1,.5,1.6);for(const dz of [-.6,.6])bx(mGold,X(pu)+Math.cos(a)*1.5,.22,pz+dz,.4,.44,.08);for(const dz of [-.4,.4])addSeat(X(pu)+Math.cos(a)*1.45,pz+dz,Math.atan2(-Math.cos(a),0),.49,'bench',s,X(pu)+Math.cos(a)*1.45,pz+dz*3.6)}
   // ---- hedge, trees and lamps along the ring road, plus trees and flowers on the lawns beside the boutique ----
   for(let z=-45;z<=11.8;z+=2)plantShrub(X(50.5),0,z,1.9);
   for(let z=-42;z<=8;z+=8.4)plantTree(X(47.8+rr(-.3,.3)),0,z+rr(-.5,.5),rr(1.1,1.4),{sakura:Math.random()<.5,far:true});
@@ -1175,7 +1188,163 @@ function updateNeighbourhood(now){
   }
   f.drops.instanceMatrix.needsUpdate=true;
  }
+ updateGardenLife(now);
 }
+
+// ================= Garden life =================
+// Seats: every bench slot and café chair. Pedestrians walk to a free seat on their side of the avenue, sit for a while (café guests hold a cup) and get up again.
+function addSeat(x,z,yaw,top,kind,side,ax,az){
+ if(ax===undefined){ax=x+Math.sin(yaw)*1.05;az=z+Math.cos(yaw)*1.05}
+ citySeats.push({x,z,yaw,top,kind,side,ax,az,taken:false});
+}
+const SIT_HIP=1.12*.96;   // hip height of a pedestrian rig (rig scale .96)
+// Give a pedestrian rig a real knee: the boot and shin move to their own pivot at the knee, the thigh stops there, so the legs can fold when sitting.
+function prepareSitRig(w){
+ w.limbs.forEach(l=>{
+  const lp=l.legPivot,shin=new THREE.Group();shin.position.set(0,-.42,0);
+  lp.children.slice().forEach(m=>{lp.remove(m);if(m.isMesh&&m.material===skin)return;m.position.y+=.42;shin.add(m)});
+  lp.add(new THREE.Mesh(loft([[0,.09,.088,0,0],[-.1,.09,.088,0,0],[-.22,.082,.08,0,0],[-.32,.075,.073,0,0],[-.42,.07,.07,0,0],[-.5,.068,.068,0,0]],{radial:20,sub:3,capA:.06,capB:.02}),skin));
+  shin.add(new THREE.Mesh(new THREE.SphereGeometry(.073,12,10),skin));lp.add(shin);l.shin=shin;
+ });
+ // coffee cup in one hand (only visible while sitting at a café table)
+ const arm=w.limbs.find(l=>l.armPivot&&l.side===1)||w.limbs[0];
+ if(arm&&arm.armPivot){
+  const cup=new THREE.Group(),white=M(0xffffff,.35),gold=M(0xe3b66d,.3,.4);
+  const body=new THREE.Mesh(new THREE.CylinderGeometry(.042,.032,.07,12),white);cup.add(body);
+  const rim=new THREE.Mesh(new THREE.TorusGeometry(.042,.006,6,14).rotateX(Math.PI/2),gold);rim.position.y=.035;cup.add(rim);
+  const handle=new THREE.Mesh(new THREE.TorusGeometry(.02,.006,6,10),white);handle.position.set(.05,0,0);cup.add(handle);
+  cup.position.set(0,-.74,.06);cup.visible=false;arm.armPivot.add(cup);w.cup=cup;w.cupArm=arm.armPivot;w.cupSide=arm.side;
+ }
+}
+function startSitting(w,force=false){
+ if(w.sit||w.crossing||w.chat||w.walkTogether||w.greeting||!w.limbs[0]||!w.limbs[0].shin)return false;
+ if(!force&&Math.random()>.2)return false;
+ const side=w.g.position.x<0?-1:1,free=citySeats.filter(q=>!q.taken&&q.side===side&&Math.hypot(q.ax-w.g.position.x,q.az-w.g.position.z)<60);
+ if(!free.length)return false;
+ const seat=pick(free);seat.taken=true;w.sit={seat,stage:'walk',t:0,stall:0,gait:0};w.roam.target={x:seat.ax,z:seat.az};w.roam.cool=999;
+ return true;
+}
+function applySitPose(w,p,seat,sip){
+ const cafe=seat.kind==='cafe';
+ w.limbs.forEach(l=>{
+  l.legPivot.rotation.x=-1.42*p;if(l.shin)l.shin.rotation.x=1.42*p;
+  const sipping=cafe&&w.cupArm===l.armPivot;
+  l.armPivot.rotation.x=-(.86+(sipping?sip*.55:0))*p;l.armPivot.rotation.z=-l.side*(cafe?.06:.12)*p;
+ });
+ w.body.position.y=(seat.top+.09-SIT_HIP)*p;
+ if(w.cup){w.cup.visible=cafe&&p>.5;w.cup.rotation.x=-w.cupArm.rotation.x}
+}
+// Returns true while the pedestrian is handled here (walking to the seat, sitting, getting up); false hands control back to the normal walking logic.
+function updateSitting(w,dt,now){
+ const s=w.sit,seat=s.seat,g=w.g;
+ if(s.stage==='walk'){
+  const dx=seat.ax-g.position.x,dz=seat.az-g.position.z,d=Math.hypot(dx,dz);s.t+=dt;
+  if(d<.2){s.stage='lower';s.t=0;s.x0=g.position.x;s.z0=g.position.z;s.yaw0=g.rotation.y}
+  else if(s.t>80||s.stall>5){seat.taken=false;w.sit=null;w.roam.cool=0;return false}
+  else{
+   const step=Math.min(d,.95*dt),nx=g.position.x+dx/d*step,nz=g.position.z+dz/d*step;let moved=true;
+   if(!citySolidHit(nx,nz,.12)){g.position.x=nx;g.position.z=nz}else if(!citySolidHit(nx,g.position.z,.12))g.position.x=nx;else if(!citySolidHit(g.position.x,nz,.12))g.position.z=nz;else moved=false;
+   s.stall=moved?0:s.stall+dt;
+   const want=Math.atan2(dx,dz);g.rotation.y+=Math.atan2(Math.sin(want-g.rotation.y),Math.cos(want-g.rotation.y))*Math.min(1,dt*6);
+   s.gait+=dt*5.2;w.limbs.forEach(l=>{l.legPivot.rotation.x=Math.sin(s.gait)*.5*l.side;l.armPivot.rotation.x=-Math.sin(s.gait)*.4*l.side});
+   w.body.position.y=Math.abs(Math.sin(s.gait))*.02;
+   return true;
+  }
+ }
+ if(s.stage==='lower'||s.stage==='rise'){
+  s.t+=dt;const k=Math.min(1,s.t/.9),e0=k*k*(3-2*k),rise=s.stage==='rise',e=rise?1-e0:e0;
+  g.position.x=s.x0+(seat.x-s.x0)*e;g.position.z=s.z0+(seat.z-s.z0)*e;
+  if(!rise)g.rotation.y=s.yaw0+Math.atan2(Math.sin(seat.yaw-s.yaw0),Math.cos(seat.yaw-s.yaw0))*Math.min(1,k*1.6);
+  applySitPose(w,e,seat,0);
+  if(k>=1){
+   if(rise){w.body.position.y=0;if(w.cup)w.cup.visible=false;seat.taken=false;w.sit=null;w.roam.cool=0;w.pause=.25;return true}
+   s.stage='seated';s.t=0;s.dur=14+Math.random()*20;s.sipAt=2+Math.random()*3;s.sipU=0;
+  }
+  return true;
+ }
+ if(s.stage==='seated'){
+  s.t+=dt;let sip=0;
+  if(seat.kind==='cafe'){s.sipAt-=dt;if(s.sipAt<0){s.sipU+=dt/2.2;sip=Math.sin(Math.min(1,s.sipU)*Math.PI);if(s.sipU>=1){s.sipU=0;s.sipAt=4+Math.random()*5}}}
+  applySitPose(w,1,seat,sip);w.body.position.y+=Math.sin(now*.0022+w.phase)*.004;
+  if(s.t>s.dur){s.stage='rise';s.t=0;s.x0=seat.ax;s.z0=seat.az}
+  return true;
+ }
+ return false;
+}
+
+// Camera: the follow camera is pulled in front of walls and other big solids instead of clipping through them.
+const _camFrom=CANNON?new CANNON.Vec3():null,_camTo=CANNON?new CANNON.Vec3():null;
+function constrainCamera(focus,pos){
+ if(!physicsWorld)return;
+ const dx=pos.x-focus.x,dy=pos.y-focus.y,dz=pos.z-focus.z,dist=Math.hypot(dx,dy,dz);if(dist<.8)return;
+ _camFrom.set(focus.x,focus.y,focus.z);_camTo.set(pos.x,pos.y,pos.z);let best=dist;
+ physicsWorld.raycastAll(_camFrom,_camTo,{skipBackfaces:true},res=>{
+  const b=res.body;if(!b||b===playerBody||b.mass>0)return;
+  const sh=b.shapes[0];if(!sh||!sh.halfExtents||Math.max(sh.halfExtents.x,sh.halfExtents.z)<.8||res.hitPointWorld.y<.35)return;   // ignore trunks, poles, small props and the ground
+  if(res.distance<best)best=res.distance;
+ });
+ if(best<dist){const k=Math.max(.7,best-.35)/dist;pos.x=focus.x+dx*k;pos.y=focus.y+dy*k;pos.z=focus.z+dz*k}
+}
+
+// Butterflies circle the rose beds and the grove; sakura petals drift down over both gardens.
+const gardenLife={petals:null,petalData:[],wings:null,bodies:null,bf:[]};
+(function(){
+ const pm=new THREE.InstancedMesh(new THREE.CircleGeometry(.1,5),new THREE.MeshBasicMaterial({side:THREE.DoubleSide}),130);pm.frustumCulled=false;
+ for(let i=0;i<130;i++){gardenLife.petalData.push({s:i%2?1:-1,x:rr(12.5,51),z:rr(-46,12),ph:Math.random(),sp:rr(.28,.5),sw:rr(.4,1.2),spin:rr(1.2,3),a:rr(0,6),sc:rr(.8,1.3)});pm.setColorAt(i,_col.setHex(pick([0xffc4de,0xf9a9cc,0xffd9e8,0xffffff])))}
+ scene.add(pm);gardenLife.petals=pm;
+ const wg=new THREE.BufferGeometry();wg.setAttribute('position',new THREE.Float32BufferAttribute([0,0,0,.05,0,.07,.13,0,.06,.15,0,-.01,.1,0,-.07,.03,0,-.05],3));wg.setIndex([0,1,2,0,2,3,0,3,4,0,4,5]);wg.computeVertexNormals();
+ const centres=[[17.5,-8],[46,-8],[17.5,4.5],[46,4.5],[31.75,-40],[24,-35.5],[40,-35.5]],cols=[0xffa6d0,0xffd58c,0xc7b2ff,0xffffff,0xff9f91,0x9edcf0,0xb6e6a8],n=centres.length*2;
+ const wm=new THREE.InstancedMesh(wg,new THREE.MeshBasicMaterial({side:THREE.DoubleSide}),n*2),bm=new THREE.InstancedMesh(new THREE.BoxGeometry(.012,.012,.09),new THREE.MeshBasicMaterial({color:0x49354b}),n);
+ wm.frustumCulled=bm.frustumCulled=false;
+ for(let i=0;i<n;i++){const side=i%2?1:-1,c=centres[(i>>1)%centres.length];
+  gardenLife.bf.push({cx:side*c[0],cz:c[1],rx:rr(1.6,3.2),rz:rr(1.4,2.8),h:rr(1,1.9),w:rr(.45,.8)*(Math.random()<.5?-1:1),ph:rr(0,6.28)});
+  wm.setColorAt(i*2,_col.setHex(cols[i%cols.length]));wm.setColorAt(i*2+1,_col);
+ }
+ scene.add(wm);scene.add(bm);gardenLife.wings=wm;gardenLife.bodies=bm;
+})();
+const _gE=new THREE.Euler(),_gQ=new THREE.Quaternion(),_gQ2=new THREE.Quaternion(),_gP=new THREE.Vector3(),_gS=new THREE.Vector3(1.6,1.6,1.6),_gU=new THREE.Vector3(1,1,1),_gU2=new THREE.Vector3(-1,1,1),_gZ=new THREE.Vector3(0,0,1),_gM=new THREE.Matrix4(),_gW=new THREE.Matrix4(),_gO=new THREE.Matrix4(),_g0=new THREE.Vector3();
+function updateGardenLife(now){
+ const t=now*.001;
+ // petals: fall slowly with a sway, tumble, and shrink away before they wrap around
+ const pd=gardenLife.petalData,pm=gardenLife.petals;
+ for(let i=0;i<pd.length;i++){const q=pd[i],f=(t*q.sp*.1+q.ph)%1,fade=Math.min(1,f*10,(1-f)*10),y=9.5-f*9.6;
+  _cityObj.position.set(q.s*(q.x+Math.sin(t*q.sw+q.a)*1.1+f*3.5),y,q.z+Math.cos(t*q.sw*.8+q.a)*.9);_cityObj.rotation.set(t*q.spin+q.a,0,t*q.spin*.7);_cityObj.scale.set(q.sc*fade,q.sc*1.5*fade,q.sc*fade);_cityObj.updateMatrix();pm.setMatrixAt(i,_cityObj.matrix);
+ }
+ pm.instanceMatrix.needsUpdate=true;
+ // butterflies
+ const bf=gardenLife.bf,wm=gardenLife.wings,bm=gardenLife.bodies;
+ for(let i=0;i<bf.length;i++){const b=bf[i],ang=t*b.w+b.ph,sw=b.w<0?-1:1;
+  const x=b.cx+Math.cos(ang)*b.rx+Math.sin(ang*2.3+b.ph)*.55,z=b.cz+Math.sin(ang*.83)*b.rz+Math.cos(ang*1.7)*.4,y=b.h+Math.sin(t*1.9+b.ph)*.28;
+  const vx=-Math.sin(ang)*b.w*b.rx+Math.cos(ang*2.3+b.ph)*2.3*b.w*.55,vz=Math.cos(ang*.83)*.83*b.w*b.rz-Math.sin(ang*1.7)*1.7*b.w*.4;
+  _gE.set(0,Math.atan2(vx,vz),Math.sin(ang*1.3)*.25*sw,'YXZ');_gQ.setFromEuler(_gE);_gM.compose(_gP.set(x,y,z),_gQ,_gS);bm.setMatrixAt(i,_gM);
+  const a=.25+Math.sin(t*38+b.ph*5)*.75;
+  _gQ2.setFromAxisAngle(_gZ,a);_gW.compose(_g0,_gQ2,_gU);_gO.multiplyMatrices(_gM,_gW);wm.setMatrixAt(i*2,_gO);
+  _gQ2.setFromAxisAngle(_gZ,-a);_gW.compose(_g0,_gQ2,_gU2);_gO.multiplyMatrices(_gM,_gW);wm.setMatrixAt(i*2+1,_gO);
+ }
+ wm.instanceMatrix.needsUpdate=true;bm.instanceMatrix.needsUpdate=true;
+ // fountain sound: louder the closer the player is to a fountain
+ const fs=fountainSound;
+ if(fs.ctx&&fs.master){let dmin=99;cityFountains.forEach(f=>{dmin=Math.min(dmin,Math.hypot(player.position.x-f.x,player.position.z-f.z))});
+  fs.level=fs.enabled&&started?Math.pow(THREE.MathUtils.clamp(1-(dmin-4)/30,0,1),2)*.5:0;fs.master.gain.setTargetAtTime(fs.level,fs.ctx.currentTime,.25)}
+}
+// Fountain water sound, generated in the browser (soft filtered noise); it only starts after a tap and respects the Settings switch.
+const fountainSound={ctx:null,master:null,enabled:true,level:0};
+function initGardenAudio(){
+ if(fountainSound.ctx)return;
+ const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+ try{
+  const ctx=new AC(),len=ctx.sampleRate*3,buf=ctx.createBuffer(1,len,ctx.sampleRate),d=buf.getChannelData(0);let b0=0,b1=0,b2=0;
+  for(let i=0;i<len;i++){const w=Math.random()*2-1;b0=.99765*b0+w*.099046;b1=.963*b1+w*.2965164;b2=.57*b2+w*1.0526913;d[i]=(b0+b1+b2+w*.1848)*.11}
+  const fade=Math.floor(ctx.sampleRate*.08);for(let i=0;i<fade;i++){const k=i/fade;d[i]*=k;d[len-1-i]*=k}
+  const master=ctx.createGain();master.gain.value=0;master.connect(ctx.destination);
+  const layer=(freq,q,gain,offset,type)=>{const src=ctx.createBufferSource();src.buffer=buf;src.loop=true;const f=ctx.createBiquadFilter();f.type=type;f.frequency.value=freq;f.Q.value=q;const g=ctx.createGain();g.gain.value=gain;src.connect(f);f.connect(g);g.connect(master);src.start(0,offset);return f};
+  const body=layer(1400,.6,1.1,0,'bandpass'),spark=layer(3600,.9,.5,1.3,'highpass');layer(600,.7,.8,2.1,'lowpass');
+  const lfo=ctx.createOscillator(),lg=ctx.createGain();lfo.frequency.value=.4;lg.gain.value=380;lfo.connect(lg);lg.connect(body.frequency);lfo.start();
+  fountainSound.ctx=ctx;fountainSound.master=master;
+ }catch(e){fountainSound.ctx=null}
+}
+['pointerdown','keydown','touchstart'].forEach(ev=>addEventListener(ev,()=>{const c=fountainSound.ctx;if(c&&c.state==='suspended'&&!document.hidden)c.resume()},{passive:true}));
+document.addEventListener('visibilitychange',()=>{const c=fountainSound.ctx;if(!c)return;if(document.hidden)c.suspend();else c.resume()});
 const Sph=(r,w=12,h=9)=>new THREE.SphereGeometry(r,w,h);
 const lathe=(pts,seg)=>new THREE.LatheGeometry(pts.map(([r,y])=>new THREE.Vector2(r,y)),seg);
 const tube=(pts,r,seg=40)=>new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),seg,r,6,false);
@@ -1455,6 +1624,7 @@ women.forEach((w,i)=>{
  w.blinkState={nextBlink:performance.now()+Math.random()*2500,blinkStart:0};
  // Individual gait/idle personality so pedestrians do not move in synchronized loops.
  w.motion={gaitOffset:Math.random()*Math.PI*2,stepRate:.88+Math.random()*.24,armSwing:.82+Math.random()*.32,bodyBob:.022+Math.random()*.018,idleOffset:Math.random()*Math.PI*2,lookTimer:1+Math.random()*3,lookYaw:0};
+ prepareSitRig(w);
 });
 
 // Add automatic collision only to substantial, opaque, upright solid props.
@@ -1980,7 +2150,7 @@ renderer.domElement.addEventListener('pointerup',endLook);renderer.domElement.ad
 let pid=null;const pad=$('pad'),nub=$('nub');function joy(e){let r=pad.getBoundingClientRect(),dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2,max=r.width*.34,k=Math.min(1,max/Math.max(1,Math.hypot(dx,dy)));input.x=dx*k/max;input.y=dy*k/max;nub.style.transform='translate('+dx*k+'px,'+dy*k+'px)'}pad.onpointerdown=e=>{e.preventDefault();pid=e.pointerId;pad.setPointerCapture(pid);joy(e)};pad.onpointermove=e=>{if(e.pointerId===pid)joy(e)};function clearJoystick(){pid=null;input.x=0;input.y=0;nub.style.transform='translate(0,0)'}function release(e){if(e.pointerId===pid)clearJoystick()}pad.onpointerup=release;pad.onpointercancel=release;pad.onlostpointercapture=clearJoystick;window.addEventListener('blur',clearJoystick);document.addEventListener('visibilitychange',()=>{if(document.hidden)clearJoystick()});$('run').onpointerdown=e=>{e.preventDefault();input.run=true};['pointerup','pointercancel','pointerleave'].forEach(ev=>$('run').addEventListener(ev,()=>input.run=false));$('jump').onpointerdown=e=>{e.preventDefault();if(physicsWorld&&playerBody){if(playerBody.position.y<=.9)jumpVelocity=7.2}else if(player.position.y<=.001)jumpVelocity=7.2};let keys={};addEventListener('keydown',e=>keys[e.key.toLowerCase()]=true);addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
 const FASHION_SHOP_URL='https://2002roshanmotion-ops.github.io/RoseMmoon-Fashion/';const HANDMADE_SHOP_URL='https://2002roshanmotion-ops.github.io/RoseMmoon-Handmade/';let started=false,open=false,last=performance.now(),selectedUrl=FASHION_SHOP_URL,selectedShop='fashion';
 // Settings panel: persisted graphics, camera, joystick and lighting preferences
-const settingDefaults={quality:'medium',sensitivity:.008,invertY:false,joystickSize:100,timeMode:'day'};
+const settingDefaults={sound:true,quality:'medium',sensitivity:.008,invertY:false,joystickSize:100,timeMode:'day'};
 let savedSettings={...settingDefaults};
 try{const raw=localStorage.getItem('rosemmoon-city-settings');if(raw)savedSettings={...settingDefaults,...JSON.parse(raw)}}catch(e){}
 function applyTimeMode(mode){
@@ -1993,7 +2163,7 @@ function applySettings(){
  renderer.setPixelRatio(ratio);renderer.shadowMap.enabled=true;sun.castShadow=true;sun.shadow.mapSize.set(q==='low'?768:q==='medium'?1536:2048,q==='low'?768:q==='medium'?1536:2048);sun.shadow.camera.updateProjectionMatrix();sun.shadow.needsUpdate=true;
  pad.style.width=(savedSettings.joystickSize*1.32)+'px';pad.style.height=(savedSettings.joystickSize*1.32)+'px';
  applyTimeMode(savedSettings.timeMode);
- $('quality').value=q;$('sensitivity').value=cameraSensitivity;$('invertY').checked=invertCameraY;$('joystickSize').value=savedSettings.joystickSize;$('timeMode').value=savedSettings.timeMode;
+ $('quality').value=q;$('sensitivity').value=cameraSensitivity;$('invertY').checked=invertCameraY;$('soundOn').checked=savedSettings.sound!==false;fountainSound.enabled=savedSettings.sound!==false;$('joystickSize').value=savedSettings.joystickSize;$('timeMode').value=savedSettings.timeMode;
  $('sensValue').textContent=(cameraSensitivity/.01).toFixed(1)+'×';$('joyValue').textContent=savedSettings.joystickSize+'%';
  try{localStorage.setItem('rosemmoon-city-settings',JSON.stringify(savedSettings))}catch(e){}
 }
@@ -2002,7 +2172,7 @@ $('settingsBtn').onclick=()=>{$('settings').style.display='grid';$('hint').style
 $('closeSettings').onclick=()=>{$('settings').style.display='none';$('hint').style.display=''};
 $('quality').onchange=e=>saveSetting('quality',e.target.value);
 $('sensitivity').oninput=e=>saveSetting('sensitivity',Number(e.target.value));
-$('invertY').onchange=e=>saveSetting('invertY',e.target.checked);
+$('invertY').onchange=e=>saveSetting('invertY',e.target.checked);$('soundOn').onchange=e=>saveSetting('sound',e.target.checked);
 $('joystickSize').oninput=e=>saveSetting('joystickSize',Number(e.target.value));
 $('timeMode').onchange=e=>saveSetting('timeMode',e.target.value);
 $('fullscreenBtn').onclick=async()=>{try{if(!document.fullscreenElement){await document.documentElement.requestFullscreen();$('fullscreenBtn').textContent='EXIT FULL SCREEN'}else{await document.exitFullscreen();$('fullscreenBtn').textContent='FULL SCREEN'}}catch(e){$('fullscreenBtn').textContent='NOT SUPPORTED HERE'}};
@@ -2010,7 +2180,7 @@ document.addEventListener('fullscreenchange',()=>{$('fullscreenBtn').textContent
 $('resetSettings').onclick=()=>{savedSettings={...settingDefaults};applySettings()};
 applySettings();
 
-window.__roseCityStart=()=>{if(started)return;started=true;cameraDistance=19;cameraPitch=.34;$('welcome').style.display='none';$('hud').style.display='block';last=performance.now();};
+window.__roseCityStart=()=>{if(started)return;started=true;initGardenAudio();cameraDistance=19;cameraPitch=.34;$('welcome').style.display='none';$('hud').style.display='block';last=performance.now();};
 $('visit').onclick=()=>location.href=selectedUrl;
 $('back').onclick=()=>{$('shop').style.display='none';open=false};
 $('playCat').onclick=()=>{if(!nearbyPlayCat||!started||open)return;const cat=nearbyPlayCat;if(!cat.ai)cat.ai={mode:'wander',timer:1,target:{x:cat.g.position.x,z:cat.g.position.z},speed:.7,alertCooldown:0};cat.ai.mode='playerPlay';cat.ai.timer=9;cat.ai.alertCooldown=10;cat.ai.playInteraction=true;cat.ai.hopPhase=Math.random()*Math.PI*2;cat.ai.circlePhase=Math.random()*Math.PI*2;$('playCat').classList.add('clicked');setTimeout(()=> $('playCat').classList.remove('clicked'),320);$('playCat').classList.remove('show');$('hint').textContent='Playing with your cat!';};$('enter').onclick=()=>{let fashion=Math.abs(player.position.x-30.3)<1.75&&player.position.z>-25.5&&player.position.z<-21.3;let handmade=Math.abs(player.position.x+30.3)<1.75&&player.position.z>-25.5&&player.position.z<-21.3;if(!fashion&&!handmade)return;selectedShop=fashion?'fashion':'handmade';selectedUrl=fashion?FASHION_SHOP_URL:HANDMADE_SHOP_URL;$('shopTitle').textContent=fashion?'RoseMmoon Fashion':'Rosemoon Handmade';$('shopTag').textContent=fashion?'Let Your Beauty Speak':'Handmade with Love';$('shopDescription').textContent=fashion?'Explore clothing, dresses and fashion collections.':'Explore handmade Fuji wire bouquets.';$('visit').textContent='START SHOPPING';$('shop').style.display='grid';open=true};
@@ -2044,7 +2214,7 @@ playerRig.rotation.x=moving?(input.run?.035:.012):Math.sin(now*.0012)*.004;
 {const hs=moving?(input.run?1:.55):0,k=Math.min(1,dt*7);
  hairPivot.rotation.x+=((moving?(input.run?.16:.07):0)+Math.sin(now*.0016)*.012+(moving?Math.sin(gait*2)*.02*hs:0)-hairPivot.rotation.x)*k;
  hairPivot.rotation.z+=((moving?Math.sin(gait)*.05*hs:Math.sin(now*.0011)*.012)-hairPivot.rotation.z)*k}
-let orbitRadius=cameraDistance,focus=new THREE.Vector3(player.position.x,player.position.y+1.55,player.position.z),camTarget=new THREE.Vector3(player.position.x+Math.sin(cameraYaw)*Math.cos(cameraPitch)*orbitRadius,player.position.y+1.55+Math.sin(cameraPitch)*orbitRadius,player.position.z+Math.cos(cameraYaw)*Math.cos(cameraPitch)*orbitRadius);if(player.position.z<tunnelZone.front&&player.position.z>tunnelZone.back&&Math.abs(player.position.x)<tunnelZone.halfW&&camTarget.z<tunnelZone.front-.5){camTarget.x=THREE.MathUtils.clamp(camTarget.x,-4.2,4.2);camTarget.y=Math.min(camTarget.y,6.4)}const followSmooth=1-Math.exp(-14*dt);camera.position.lerp(camTarget,followSmooth);camera.lookAt(focus);// Decorative scenery animation removed.
+let orbitRadius=cameraDistance,focus=new THREE.Vector3(player.position.x,player.position.y+1.55,player.position.z),camTarget=new THREE.Vector3(player.position.x+Math.sin(cameraYaw)*Math.cos(cameraPitch)*orbitRadius,player.position.y+1.55+Math.sin(cameraPitch)*orbitRadius,player.position.z+Math.cos(cameraYaw)*Math.cos(cameraPitch)*orbitRadius);if(player.position.z<tunnelZone.front&&player.position.z>tunnelZone.back&&Math.abs(player.position.x)<tunnelZone.halfW&&camTarget.z<tunnelZone.front-.5){camTarget.x=THREE.MathUtils.clamp(camTarget.x,-4.2,4.2);camTarget.y=Math.min(camTarget.y,6.4)}const followSmooth=1-Math.exp(-14*dt);if(started&&!open)constrainCamera(focus,camTarget);camera.position.lerp(camTarget,followSmooth);if(started&&!open)constrainCamera(focus,camera.position);camera.lookAt(focus);// Decorative scenery animation removed.
 // Butterflies fly in individual loops, bank through turns, bob and flap both wings.
 catButterflies.forEach((b,j)=>{
  const t=now*b.speed+b.phase;
@@ -2147,6 +2317,7 @@ cityCats.forEach((cat,i)=>{
  else if(Math.hypot(player.position.x-w.g.position.x,player.position.z-w.g.position.z)<7)gazeTarget=player.position;
  w.blinkState.squintTarget=(w.greeting||w.catReact?.remaining>0)?.6:0;
  blinkCharacter(w.faceEyes,w.blinkState,now,gazeTarget?eyeLookAt(gazeTarget,w.g):null);
+ if(w.sit&&updateSitting(w,dt,now))return;
  // Friendly player greeting: pedestrians occasionally wave when the player passes nearby.
  if(!w.greetingCooldown)w.greetingCooldown=0;w.greetingCooldown=Math.max(0,w.greetingCooldown-dt);
  const playerDistance=Math.hypot(player.position.x-w.g.position.x,player.position.z-w.g.position.z);
@@ -2164,7 +2335,7 @@ cityCats.forEach((cat,i)=>{
  w.roam.cool-=dt;
  const blockedShop=(x,z)=>((Math.abs(x-30.3)<8.8&&z>-31&&z<-23)||(Math.abs(x+30.3)<8.8&&z>-31&&z<-23)||citySolidHit(x,z,.45));
  if(!w.crossing&&(w.roam.cool<=0||Math.hypot(w.roam.target.x-w.g.position.x,w.roam.target.z-w.g.position.z)<1.3)){
-  if(Math.random()<.22){
+  if(startSitting(w)){}else if(Math.random()<.22){
    const crossing=pedestrianCrossings[Math.floor(Math.random()*pedestrianCrossings.length)],side=w.g.position.x<0?-1:1;
    w.crossing={crossing,side,stage:'approach'};w.roam.target={x:side*6.9,z:crossing.z};w.roam.cool=30;
   }else{
@@ -2186,7 +2357,7 @@ cityCats.forEach((cat,i)=>{
  if(!w.chatCooldown)w.chatCooldown=0;w.chatCooldown=Math.max(0,w.chatCooldown-dt);
  if(!w.chat&&w.chatCooldown<=0&&!w.crossing){
   let conversationPartner=null,meetingDistance=2.35;
-  women.forEach(other=>{if(other===w||other.chat||other.chatCooldown>0||other.crossing)return;const gap=Math.hypot(other.g.position.x-w.g.position.x,other.g.position.z-w.g.position.z);if(gap<meetingDistance){meetingDistance=gap;conversationPartner=other;}});
+  women.forEach(other=>{if(other===w||other.chat||other.chatCooldown>0||other.crossing||other.sit)return;const gap=Math.hypot(other.g.position.x-w.g.position.x,other.g.position.z-w.g.position.z);if(gap<meetingDistance){meetingDistance=gap;conversationPartner=other;}});
   if(conversationPartner&&Math.random()<dt*.65){
    if(!w.friends)w.friends=[];if(!conversationPartner.friends)conversationPartner.friends=[];const familiar=w.friends.includes(conversationPartner);if(!familiar){w.friends.push(conversationPartner);conversationPartner.friends.push(w);}
    const duration=4.2+Math.random()*2.2,phase=Math.random()*Math.PI*2;
