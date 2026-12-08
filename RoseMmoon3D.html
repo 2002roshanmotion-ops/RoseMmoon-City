@@ -367,6 +367,16 @@ function signText(title,subtitle,x,y,z,w,h){const canvas=document.createElement(
    led.mat.emissive.setHSL(hue,.95,.42);
   }
  }
+ // Place animated LED bulbs along all four sides of the signboard's front frame.
+ let gateLedIndex=0;
+ for(let x=-10.25;x<=10.251;x+=.72){
+  addGateLed(x,18.65,gateLedIndex++);
+  addGateLed(x,10.95,gateLedIndex++);
+ }
+ for(let y=11.65;y<18.3;y+=.72){
+  addGateLed(-10.5,y,gateLedIndex++);
+  addGateLed(10.5,y,gateLedIndex++);
+ }
  const gateCanvas=document.createElement('canvas');gateCanvas.width=2000;gateCanvas.height=220;
  const gateCtx=gateCanvas.getContext('2d');gateCtx.clearRect(0,0,2000,220);
  const gateBrandLogo='https://d2ol7oe51mr4n9.cloudfront.net/user_3JYbYCHyy3naSeG6RhPtSZPxh49/48274dd3-504b-4d84-845f-9a40d8ea3748.png';
