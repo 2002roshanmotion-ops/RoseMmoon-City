@@ -1103,7 +1103,7 @@ for(let side of [-1,1]){
  for(let f=0;f<4;f++){let finger=new THREE.Mesh(new THREE.CapsuleGeometry(.012,.045,3,6),skin);finger.position.set((f-1.5)*.025,-.735,.025);finger.rotation.z=(f-1.5)*-.12;armPivot.add(finger)}
  limbs.push({legPivot,armPivot,side})
 }scene.add(g);return {g,body,limbs,faceEyes,blinkState:{nextBlink:performance.now()+Math.random()*2500,blinkStart:0},phase:Math.random()*Math.PI*2,originX:x,originZ:z,direction:Math.random()<.5?-1:1,speed:.65+Math.random()*.15,range:5,pause:0,lookPhase:0,lookBase:0}}
-function randomParkSpawnPoint(){const side=Math.random()<.5?-1:1;const x=side*(16+Math.random()*29);const z=Math.random()<.5?-10-Math.random()*11:-34-Math.random()*42;return {x,z};}
+function randomParkSpawnPoint(){for(let attempt=0;attempt<40;attempt++){const side=Math.random()<.5?-1:1;const x=side*(16+Math.random()*29);const z=Math.random()<.5?-10-Math.random()*11:-34-Math.random()*42;if(!(Math.abs(x-30.3)<12.5&&z>-34.3&&z<-21.1)&&!(Math.abs(x+30.3)<12.5&&z>-34.3&&z<-21.1))return {x,z};}return {x:19,z:-16};}
 let women=[];for(let i=0;i<7;i++){const p=randomParkSpawnPoint();women.push(npc(p.x,p.z));}
 // Main character 3D stand-in for the first playable build
 // ---- Player model (detailed anime idol): long legs, narrow waist, fitted satin bustier with big bows, real pleated mini skirt
@@ -2351,12 +2351,23 @@ catButterflies.forEach((b,j)=>{
 cityCats.forEach((cat,i)=>{
  
  const minX=-60,maxX=60,minZ=-92,maxZ=32;
- const clampPoint=p=>{p.x=THREE.MathUtils.clamp(p.x,minX,maxX);p.z=THREE.MathUtils.clamp(p.z,minZ,maxZ);
-  // Keep cats outside the two shop interiors; they can still stroll on the forecourt.
-  if(Math.abs(p.x-31.55)<5.9&&p.z>-31&&p.z<-23){p.x=p.x<31.55?11.7:23.3;}
-  if(Math.abs(p.x+31.55)<5.9&&p.z>-31&&p.z<-23){p.x=p.x<-31.55?-23.3:-11.7;}
-  cityPushOut(p);   // and out of the plaza fountain and the terrace shopfronts
-  return p;};
+ const outsideShopPoint=(p,margin=1.1)=>{
+  // Full-width exclusion zones cover the shop walls, doorway and hollow interior.
+  for(const cx of [30.3,-30.3]){
+   const halfW=11.35+margin,front=-22.35+margin,back=-33.2-margin;
+   if(Math.abs(p.x-cx)<halfW&&p.z<front&&p.z>back){
+    const left=Math.abs(p.x-(cx-halfW)),right=Math.abs(p.x-(cx+halfW));
+    const frontGap=Math.abs(p.z-front),backGap=Math.abs(p.z-back);
+    const nearest=Math.min(left,right,frontGap,backGap);
+    if(nearest===left)p.x=cx-halfW;
+    else if(nearest===right)p.x=cx+halfW;
+    else if(nearest===frontGap)p.z=front;
+    else p.z=back;
+   }
+  }
+  return p;
+ };
+ const clampPoint=p=>{p.x=THREE.MathUtils.clamp(p.x,minX,maxX);p.z=THREE.MathUtils.clamp(p.z,minZ,maxZ);outsideShopPoint(p,1.1);cityPushOut(p);outsideShopPoint(p,1.1);return p;};
  if(!cat.ai){cat.ai={mode:'wander',timer:1+Math.random()*2,target:{x:cat.g.position.x,z:cat.g.position.z},speed:.65+Math.random()*.25,alertCooldown:0};}
  const ai=cat.ai;ai.timer-=dt;ai.alertCooldown=Math.max(0,ai.alertCooldown-dt);
  const playerGap=Math.hypot(cat.g.position.x-player.position.x,cat.g.position.z-player.position.z);
@@ -2403,7 +2414,7 @@ cityCats.forEach((cat,i)=>{
  // Smooth acceleration/deceleration rather than teleport-like lerp. Wander is deliberately slow.
  ai.velocity=(ai.velocity||0)+( (moving?speed:0)- (ai.velocity||0))*Math.min(1,dt*2.2);
  const step=Math.min(dist,ai.velocity*dt);
- if(moving&&dist>.001){cat.g.position.x+=dx/dist*step;cat.g.position.z+=dz/dist*step;cityPushOut(cat.g.position);const yaw=Math.atan2(dx,dz);let da=Math.atan2(Math.sin(yaw-cat.g.rotation.y),Math.cos(yaw-cat.g.rotation.y));cat.g.rotation.y+=da*Math.min(1,dt*4.2);}
+ if(moving&&dist>.001){const nextCatPosition={x:cat.g.position.x+dx/dist*step,z:cat.g.position.z+dz/dist*step};outsideShopPoint(nextCatPosition,1.1);cityPushOut(nextCatPosition);outsideShopPoint(nextCatPosition,1.1);cat.g.position.x=nextCatPosition.x;cat.g.position.z=nextCatPosition.z;const yaw=Math.atan2(dx,dz);let da=Math.atan2(Math.sin(yaw-cat.g.rotation.y),Math.cos(yaw-cat.g.rotation.y));cat.g.rotation.y+=da*Math.min(1,dt*4.2);}
  if(ai.mode==='curious'||ai.mode==='startle'){const yaw=Math.atan2(player.position.x-cat.g.position.x,player.position.z-cat.g.position.z);let da=Math.atan2(Math.sin(yaw-cat.g.rotation.y),Math.cos(yaw-cat.g.rotation.y));cat.g.rotation.y+=da*Math.min(1,dt*5);}
  const walk=ai.mode==='wander'?Math.sin(now*.009+cat.phase)*.42:ai.mode==='escape'?Math.sin(now*.018+cat.phase)*.75:ai.mode==='play'||ai.mode==='playerPlay'||ai.mode==='socialCircle'?Math.sin(now*.016+cat.phase)*.7:0;
  const movingBob=moving?Math.abs(Math.sin(now*.009+cat.phase))*.035:0,playStand=ai.mode==='playerPlay'?(.14+Math.max(0,Math.sin(now*.008+cat.phase))*.12):0;
@@ -2455,7 +2466,7 @@ cityCats.forEach((cat,i)=>{
  w.limbs.forEach(l=>l.armPivot.rotation.z*=Math.max(0,1-dt*5));
  if(!w.roam){w.roam={target:{x:w.g.position.x,z:w.g.position.z},cool:0};w.ambient={next:2+Math.random()*5,action:0,phase:0,glance:0};}
  w.roam.cool-=dt;
- const blockedShop=(x,z)=>((Math.abs(x-30.3)<8.8&&z>-31&&z<-23)||(Math.abs(x+30.3)<8.8&&z>-31&&z<-23)||citySolidHit(x,z,.45));
+ const blockedShop=(x,z)=>((Math.abs(x-30.3)<11.35&&z>-33.2&&z<-22.35)||(Math.abs(x+30.3)<11.35&&z>-33.2&&z<-22.35)||citySolidHit(x,z,.45));
  const randomParkPoint=()=>{for(let attempt=0;attempt<30;attempt++){const side=Math.random()<.5?-1:1,x=side*(16+Math.random()*29),z=Math.random()<.5?-10-Math.random()*11:-34-Math.random()*42;if(!blockedShop(x,z))return {x,z};}return {x:w.g.position.x<0?-19:19,z:-18};};
  if(!w.crossing&&(w.roam.cool<=0||Math.hypot(w.roam.target.x-w.g.position.x,w.roam.target.z-w.g.position.z)<1.3)){
   if(startSitting(w)){}else if(Math.random()<.22){
