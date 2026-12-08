@@ -2224,7 +2224,21 @@ $('musicVolume').addEventListener('input',e=>{cityMusic.volume=Number(e.target.v
 musicMute.addEventListener('click',()=>{cityMusicMuted=!cityMusicMuted;cityMusic.muted=cityMusicMuted;musicMute.textContent=cityMusicMuted?'♪̸':'♪';musicMute.setAttribute('aria-label',cityMusicMuted?'Unmute music':'Mute music')});
 showMusicTrack();
 
-window.__roseCityStart=()=>{if(started)return;started=true;cameraDistance=19;cameraPitch=.34;$('welcome').style.display='none';$('hud').style.display='block';last=performance.now();playCityTrack(cityMusicIndex);};
+function speakRoseWelcome(){
+ if(!('speechSynthesis' in window)||!('SpeechSynthesisUtterance' in window))return;
+ window.speechSynthesis.cancel();
+ const greeting=new SpeechSynthesisUtterance('Welcome to RoseMmoon City!');
+ greeting.lang='en-US';greeting.rate=.92;greeting.pitch=1.08;greeting.volume=1;
+ const voices=window.speechSynthesis.getVoices();
+ const preferred=voices.find(v=>/^en(-|_)/i.test(v.lang)&&/female|samantha|zira|aria|jenny|ava/i.test(v.name))||voices.find(v=>/^en(-|_)/i.test(v.lang));
+ if(preferred)greeting.voice=preferred;
+ const musicLevel=cityMusic.volume;
+ greeting.onstart=()=>{cityMusic.volume=Math.min(musicLevel,.18)};
+ const restoreMusic=()=>{cityMusic.volume=musicLevel};
+ greeting.onend=restoreMusic;greeting.onerror=restoreMusic;
+ window.speechSynthesis.speak(greeting);
+}
+window.__roseCityStart=()=>{if(started)return;started=true;cameraDistance=19;cameraPitch=.34;$('welcome').style.display='none';$('hud').style.display='block';last=performance.now();playCityTrack(cityMusicIndex);speakRoseWelcome();};
 $('visit').onclick=()=>location.href=selectedUrl;
 $('back').onclick=()=>{$('shop').style.display='none';open=false};
 $('playCat').onclick=()=>{if(!nearbyPlayCat||!started||open)return;const cat=nearbyPlayCat;if(!cat.ai)cat.ai={mode:'wander',timer:1,target:{x:cat.g.position.x,z:cat.g.position.z},speed:.7,alertCooldown:0};cat.ai.mode='playerPlay';cat.ai.timer=9;cat.ai.alertCooldown=10;cat.ai.playInteraction=true;cat.ai.hopPhase=Math.random()*Math.PI*2;cat.ai.circlePhase=Math.random()*Math.PI*2;$('playCat').classList.add('clicked');setTimeout(()=> $('playCat').classList.remove('clicked'),320);$('playCat').classList.remove('show');$('hint').textContent='Playing with your cat!';};$('enter').onclick=()=>{let fashion=Math.abs(player.position.x-30.3)<1.75&&player.position.z>-25.5&&player.position.z<-21.3;let handmade=Math.abs(player.position.x+30.3)<1.75&&player.position.z>-25.5&&player.position.z<-21.3;if(!fashion&&!handmade)return;selectedShop=fashion?'fashion':'handmade';selectedUrl=fashion?FASHION_SHOP_URL:HANDMADE_SHOP_URL;$('shopTitle').textContent=fashion?'RoseMmoon Fashion':'Rosemoon Handmade';$('shopTag').textContent=fashion?'Let Your Beauty Speak':'Handmade with Love';$('shopDescription').textContent=fashion?'Explore clothing, dresses and fashion collections.':'Explore handmade Fuji wire bouquets.';$('visit').textContent='START SHOPPING';$('shop').style.display='grid';open=true};
