@@ -427,7 +427,7 @@ function signText(title,subtitle,x,y,z,w,h){const canvas=document.createElement(
   // Animated RoseMmoon motif: a glowing crescent moon, blooming corner roses and drifting petals.
   const moonPulse=.72+.18*Math.sin(now*.0014);
   c.save();c.shadowColor='rgba(255,226,160,.9)';c.shadowBlur=18*moonPulse;c.fillStyle='rgba(255,225,157,'+moonPulse.toFixed(3)+')';
-  c.beginPath();c.arc(105,76, thirty=31,0,Math.PI*2);c.arc(119,64,29,0,Math.PI*2,true);c.fill();c.restore();
+  c.beginPath();c.arc(105,76,31,0,Math.PI*2);c.arc(119,64,29,0,Math.PI*2,true);c.fill();c.restore();
   function drawGateRose(x,y,scale,phase){
    const bloom=.88+.12*Math.sin(now*.0018+phase),s=scale*bloom;
    c.save();c.translate(x,y);c.scale(s,s);c.lineCap='round';
