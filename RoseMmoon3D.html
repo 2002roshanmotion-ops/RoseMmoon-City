@@ -1360,7 +1360,7 @@ function updateGardenLife(now){
 }
 // Fountain water sound, generated in the browser: one simple, soft, steady flowing-water noise. It only starts after a tap and respects the Settings switch.
 const fountainSound={ctx:null,master:null,tone:null,enabled:true,level:0};
-// Pink noise that loops seamlessly (equal-power cross-fade of the tail into the head), normalised to a fixed loudness.
+// Seamless pink-noise bed used to synthesize a soft, layered water-flow ambience.
 function loopingPinkNoise(ctx,seconds){
  const sr=ctx.sampleRate,L=Math.floor(sr*seconds),X=Math.floor(sr*.6),raw=new Float32Array(L+X);
  let b0=0,b1=0,b2=0,b3=0,b4=0,b5=0,b6=0;
@@ -1370,22 +1370,29 @@ function loopingPinkNoise(ctx,seconds){
  const buf=ctx.createBuffer(1,L,sr),d=buf.getChannelData(0);
  for(let i=0;i<L;i++)d[i]=raw[i];
  for(let i=0;i<X;i++){const a=i/X*Math.PI/2;d[i]=raw[i]*Math.sin(a)+raw[L+i]*Math.cos(a)}
- let s=0;for(let i=0;i<L;i++)s+=d[i]*d[i];const k=.3/Math.sqrt(s/L+1e-9);for(let i=0;i<L;i++)d[i]*=k;
+ let sum=0;for(let i=0;i<L;i++)sum+=d[i]*d[i];const k=.3/Math.sqrt(sum/L+1e-9);for(let i=0;i<L;i++)d[i]*=k;
  return buf;
 }
-// Simple flowing water: two soft noise streams (left and right) shaped to the 200-1500 Hz "running water" range, with a very slow gentle swell.
+// Layered fountain ambience: low rushing body, mid-range trickle and fine high-frequency splashes.
 function buildFountainWater(ctx,out){
  const tone=ctx.createBiquadFilter(),master=ctx.createGain();
- tone.type='lowpass';tone.frequency.value=900;tone.Q.value=.45;master.gain.value=0;tone.connect(master);master.connect(out);
- [[loopingPinkNoise(ctx,6),.4,-.6,.09],[loopingPinkNoise(ctx,6.7),1.1,.6,.13]].forEach(([buf,off,p,swell])=>{
-  const src=ctx.createBufferSource();src.buffer=buf;src.loop=true;
-  const hp=ctx.createBiquadFilter();hp.type='highpass';hp.frequency.value=200;hp.Q.value=.5;
-  const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1500;lp.Q.value=.5;
-  const g=ctx.createGain();g.gain.value=.5;
-  const o=ctx.createOscillator(),og=ctx.createGain();o.frequency.value=swell;og.gain.value=.06;o.connect(og);og.connect(g.gain);o.start();
-  src.connect(hp);hp.connect(lp);lp.connect(g);
-  if(ctx.createStereoPanner){const sp=ctx.createStereoPanner();sp.pan.value=p;g.connect(sp);sp.connect(tone)}else g.connect(tone);
-  src.start(0,off);
+ tone.type='lowpass';tone.frequency.value=2800;tone.Q.value=.35;master.gain.value=0;tone.connect(master);master.connect(out);
+ const layers=[
+  {seconds:7.1,high:140,low:780,gain:.72,pan:-.32,rate:.075,depth:.045,offset:.4},
+  {seconds:8.3,high:420,low:2100,gain:.34,pan:.28,rate:.11,depth:.035,offset:1.7},
+  {seconds:6.4,high:1500,low:5200,gain:.13,pan:.05,rate:.19,depth:.018,offset:2.8}
+ ];
+ layers.forEach(layer=>{
+  const src=ctx.createBufferSource();src.buffer=loopingPinkNoise(ctx,layer.seconds);src.loop=true;
+  const hp=ctx.createBiquadFilter();hp.type='highpass';hp.frequency.value=layer.high;hp.Q.value=.55;
+  const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=layer.low;lp.Q.value=.45;
+  const gain=ctx.createGain();gain.gain.value=layer.gain;
+  const swell=ctx.createOscillator(),depth=ctx.createGain();
+  swell.type='sine';swell.frequency.value=layer.rate;depth.gain.value=layer.depth;
+  swell.connect(depth);depth.connect(gain.gain);swell.start();
+  src.connect(hp);hp.connect(lp);lp.connect(gain);
+  if(ctx.createStereoPanner){const pan=ctx.createStereoPanner();pan.pan.value=layer.pan;gain.connect(pan);pan.connect(tone)}else gain.connect(tone);
+  src.start(0,layer.offset);
  });
  return {master,tone};
 }
