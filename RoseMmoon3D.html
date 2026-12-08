@@ -1350,62 +1350,24 @@ function updateGardenLife(now){
   _gQ2.setFromAxisAngle(_gZ,-a);_gW.compose(_g0,_gQ2,_gU2);_gO.multiplyMatrices(_gM,_gW);wm.setMatrixAt(i*2+1,_gO);
  }
  wm.instanceMatrix.needsUpdate=true;bm.instanceMatrix.needsUpdate=true;
- // fountain sound: louder the closer the player is to a fountain
+ // Real recorded fountain ambience: fades in near fountains and pauses when out of range.
  const fs=fountainSound;
- if(fs.ctx&&fs.master){let dmin=99;cityFountains.forEach(f=>{dmin=Math.min(dmin,Math.hypot(player.position.x-f.x,player.position.z-f.z))});
-  const near=THREE.MathUtils.clamp(1-(dmin-4)/30,0,1),on=fs.enabled&&started,now=fs.ctx.currentTime;
-  fs.level=on?near*near*.6:0;fs.master.gain.setTargetAtTime(fs.level,now,.9);
-  // farther away the water sounds duller; close by it opens up a little
-  fs.tone.frequency.setTargetAtTime(700+2300*near,now,.6)}
+ if(fs.audio){let dmin=99;cityFountains.forEach(f=>{dmin=Math.min(dmin,Math.hypot(player.position.x-f.x,player.position.z-f.z))});
+  const near=THREE.MathUtils.clamp(1-(dmin-4)/30,0,1),on=fs.enabled&&started&&near>.015;
+  fs.audio.volume=on?Math.min(.85,near*near*.85):0;
+  if(on&&fs.audio.paused)fs.audio.play().catch(()=>{});
+  else if(!on&&!fs.audio.paused)fs.audio.pause();
+ }
 }
-// Fountain water sound, generated in the browser: one simple, soft, steady flowing-water noise. It only starts after a tap and respects the Settings switch.
-const fountainSound={ctx:null,master:null,tone:null,enabled:true,level:0};
-// Seamless pink-noise bed used to synthesize a soft, layered water-flow ambience.
-function loopingPinkNoise(ctx,seconds){
- const sr=ctx.sampleRate,L=Math.floor(sr*seconds),X=Math.floor(sr*.6),raw=new Float32Array(L+X);
- let b0=0,b1=0,b2=0,b3=0,b4=0,b5=0,b6=0;
- for(let i=0;i<raw.length;i++){const w=Math.random()*2-1;
-  b0=.99886*b0+w*.0555179;b1=.99332*b1+w*.0750759;b2=.969*b2+w*.153852;b3=.8665*b3+w*.3104856;b4=.55*b4+w*.5329522;b5=-.7616*b5-w*.016898;
-  raw[i]=b0+b1+b2+b3+b4+b5+b6+w*.5362;b6=w*.115926}
- const buf=ctx.createBuffer(1,L,sr),d=buf.getChannelData(0);
- for(let i=0;i<L;i++)d[i]=raw[i];
- for(let i=0;i<X;i++){const a=i/X*Math.PI/2;d[i]=raw[i]*Math.sin(a)+raw[L+i]*Math.cos(a)}
- let sum=0;for(let i=0;i<L;i++)sum+=d[i]*d[i];const k=.3/Math.sqrt(sum/L+1e-9);for(let i=0;i<L;i++)d[i]*=k;
- return buf;
-}
-// Layered fountain ambience: low rushing body, mid-range trickle and fine high-frequency splashes.
-function buildFountainWater(ctx,out){
- const tone=ctx.createBiquadFilter(),master=ctx.createGain();
- tone.type='lowpass';tone.frequency.value=2800;tone.Q.value=.35;master.gain.value=0;tone.connect(master);master.connect(out);
- const layers=[
-  {seconds:7.1,high:140,low:780,gain:.72,pan:-.32,rate:.075,depth:.045,offset:.4},
-  {seconds:8.3,high:420,low:2100,gain:.34,pan:.28,rate:.11,depth:.035,offset:1.7},
-  {seconds:6.4,high:1500,low:5200,gain:.13,pan:.05,rate:.19,depth:.018,offset:2.8}
- ];
- layers.forEach(layer=>{
-  const src=ctx.createBufferSource();src.buffer=loopingPinkNoise(ctx,layer.seconds);src.loop=true;
-  const hp=ctx.createBiquadFilter();hp.type='highpass';hp.frequency.value=layer.high;hp.Q.value=.55;
-  const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=layer.low;lp.Q.value=.45;
-  const gain=ctx.createGain();gain.gain.value=layer.gain;
-  const swell=ctx.createOscillator(),depth=ctx.createGain();
-  swell.type='sine';swell.frequency.value=layer.rate;depth.gain.value=layer.depth;
-  swell.connect(depth);depth.connect(gain.gain);swell.start();
-  src.connect(hp);hp.connect(lp);lp.connect(gain);
-  if(ctx.createStereoPanner){const pan=ctx.createStereoPanner();pan.pan.value=layer.pan;gain.connect(pan);pan.connect(tone)}else gain.connect(tone);
-  src.start(0,layer.offset);
- });
- return {master,tone};
-}
+// Actual field recording of a fountain, recorded at Kagyu Samye Ling, Scotland.
+// Source: Secretlondon, Wikimedia Commons, CC BY-SA 3.0.
+const fountainSound={audio:null,enabled:true};
 function initGardenAudio(){
- if(fountainSound.ctx)return;
- const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
- try{
-  const ctx=new AC(),w=buildFountainWater(ctx,ctx.destination);
-  fountainSound.ctx=ctx;fountainSound.master=w.master;fountainSound.tone=w.tone;
- }catch(e){fountainSound.ctx=null}
+ if(fountainSound.audio)return;
+ const audio=new Audio('https://upload.wikimedia.org/wikipedia/commons/5/54/Fountainnoise.ogg');
+ audio.loop=true;audio.preload='auto';audio.volume=0;
+ fountainSound.audio=audio;
 }
-['pointerdown','keydown','touchstart'].forEach(ev=>addEventListener(ev,()=>{const c=fountainSound.ctx;if(c&&c.state==='suspended'&&!document.hidden)c.resume()},{passive:true}));
-document.addEventListener('visibilitychange',()=>{const c=fountainSound.ctx;if(!c)return;if(document.hidden)c.suspend();else c.resume()});
 const Sph=(r,w=12,h=9)=>new THREE.SphereGeometry(r,w,h);
 const lathe=(pts,seg)=>new THREE.LatheGeometry(pts.map(([r,y])=>new THREE.Vector2(r,y)),seg);
 const tube=(pts,r,seg=40)=>new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),seg,r,6,false);
