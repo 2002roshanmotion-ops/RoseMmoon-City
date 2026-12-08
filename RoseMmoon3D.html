@@ -357,7 +357,7 @@ function signText(title,subtitle,x,y,z,w,h){const canvas=document.createElement(
  function addGateBorderSegment(x1,y1,x2,y2){
   const start=new THREE.Vector3(x1,y1,-48.08),end=new THREE.Vector3(x2,y2,-48.08);
   const direction=new THREE.Vector3().subVectors(end,start);
-  const segment=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,direction.length(),8),gateBorderMaterial);
+  const segment=new THREE.Mesh(new THREE.CylinderGeometry(.10,.10,direction.length(),12),gateBorderMaterial);
   segment.position.copy(start).add(end).multiplyScalar(.5);
   segment.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),direction.normalize());
   scene.add(segment);
