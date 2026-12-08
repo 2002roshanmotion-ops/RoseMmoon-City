@@ -2226,17 +2226,35 @@ showMusicTrack();
 
 function speakRoseWelcome(){
  if(!('speechSynthesis' in window)||!('SpeechSynthesisUtterance' in window))return;
- window.speechSynthesis.cancel();
+ const synth=window.speechSynthesis;
+ synth.cancel();
  const greeting=new SpeechSynthesisUtterance('Welcome... to RoseMmoon City. Systems online. Enjoy your visit.');
- greeting.lang='en-US';greeting.rate=.82;greeting.pitch=1.38;greeting.volume=1;
- const voices=window.speechSynthesis.getVoices();
- const preferred=voices.find(v=>/^en(-|_)/i.test(v.lang)&&/female|samantha|zira|aria|jenny|ava|susan|karen|victoria|tessa|moira|allison/i.test(v.name))||voices.find(v=>/^en(-|_)/i.test(v.lang));
- if(preferred)greeting.voice=preferred;
- const musicLevel=cityMusic.volume;
- greeting.onstart=()=>{cityMusic.volume=Math.min(musicLevel,.18)};
- const restoreMusic=()=>{cityMusic.volume=musicLevel};
- greeting.onend=restoreMusic;greeting.onerror=restoreMusic;
- window.speechSynthesis.speak(greeting);
+ greeting.lang='en-US';greeting.rate=.86;greeting.pitch=1.52;greeting.volume=1;
+ const chooseFemaleVoice=()=>{
+  const voices=synth.getVoices();
+  const english=voices.filter(v=>/^en(-|_)/i.test(v.lang));
+  const femaleNames=/female|samantha|zira|aria|jenny|ava|susan|karen|victoria|tessa|moira|allison|michelle|ana|june|hazel|sonia|natasha|emily|heera|libby|maisie|elsie|ryan?e/i;
+  const maleNames=/david|mark|guy|christopher|eric|james|george|daniel|thomas|alex|fred|male/i;
+  return english.find(v=>femaleNames.test(v.name)&&!maleNames.test(v.name))
+   ||voices.find(v=>femaleNames.test(v.name)&&!maleNames.test(v.name))
+   ||null;
+ };
+ const speak=()=>{
+  const femaleVoice=chooseFemaleVoice();
+  if(femaleVoice)greeting.voice=femaleVoice;
+  const musicLevel=cityMusic.volume;
+  greeting.onstart=()=>{cityMusic.volume=Math.min(musicLevel,.16)};
+  const restoreMusic=()=>{cityMusic.volume=musicLevel};
+  greeting.onend=restoreMusic;greeting.onerror=restoreMusic;
+  synth.speak(greeting);
+ };
+ if(synth.getVoices().length){speak();}
+ else{
+  let done=false;
+  const onVoices=()=>{if(done)return;done=true;synth.removeEventListener('voiceschanged',onVoices);speak();};
+  synth.addEventListener('voiceschanged',onVoices);
+  setTimeout(()=>{if(done)return;done=true;synth.removeEventListener('voiceschanged',onVoices);speak();},1200);
+ }
 }
 window.__roseCityStart=()=>{if(started)return;started=true;cameraDistance=19;cameraPitch=.34;$('welcome').style.display='none';$('hud').style.display='block';last=performance.now();playCityTrack(cityMusicIndex);speakRoseWelcome();};
 $('visit').onclick=()=>location.href=selectedUrl;
