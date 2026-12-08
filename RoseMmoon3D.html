@@ -528,11 +528,11 @@ pave.needsUpdate=true;roadMat.needsUpdate=true;sidewalkMat.needsUpdate=true;gras
 // Hill with a real, walkable tunnel straight ahead of the entrance gate.
 // The hill is one extruded outline (a bell-shaped hill with a tunnel notch cut into its base), so the bore is true
 // hollow geometry: you walk through the hill and come out on the far side onto a plaza with a fountain.
-const tunnelZone={front:-53,back:-81.4,halfW:8.4};
+const tunnelZone={front:-53,back:-81.4,halfW:10.2};
 const tunnelSceneStart=scene.children.length;   // used by the tunnel and by the camera while you walk through it
 {
  const hillZFront=tunnelZone.front-.4,hillLen=30,halfW=50,hillH=27,hillBack=hillZFront-hillLen;   // wider, taller mountain barrier around the tunnel
- const bw=tunnelZone.halfW,bwall=4.2,bapex=bwall+bw;                   // wider 16.8-unit arched passage
+ const bw=tunnelZone.halfW,bwall=4.2,bapex=bwall+bw;                   // 20.4-unit arched passage, expanded to the support posts
  const smooth=(a,b,v)=>{const t=Math.min(1,Math.max(0,(v-a)/(b-a)));return t*t*(3-2*t)};
  const archTop=x=>Math.abs(x)>=bw?bwall:bwall+Math.sqrt(bw*bw-x*x);
  const outerY=x=>hillH*Math.pow(Math.max(0,Math.cos(Math.PI*x/(2*halfW))),1.5);
@@ -603,8 +603,9 @@ const tunnelSceneStart=scene.children.length;   // used by the tunnel and by the
  // Natural boulders at the foot of each portal.
  const boulder=M(0x8a8594,.95),boulderLight=M(0x9b96a3,.9);
  for(const sx of [-1,1]){
-  ball(1.6,boulder,sx*9.4,.8,hillZFront+.6,1.15,.7,.9);ball(1,boulderLight,sx*11.3,.5,hillZFront+1.4,1,.65,1);
-  ball(1.5,boulder,sx*9.2,.75,hillBack-.6,1.1,.7,.9);ball(.95,boulderLight,sx*11,.45,hillBack-1.4,1,.65,1);
+  // Portal boulders track the expanded arch edge so they frame, rather than intrude into, either opening.
+  ball(1.6,boulder,sx*(bw+1.1),.8,hillZFront+.6,1.15,.7,.9);ball(1,boulderLight,sx*(bw+2.9),.5,hillZFront+1.4,1,.65,1);
+  ball(1.5,boulder,sx*(bw+1.0),.75,hillBack-.6,1.1,.7,.9);ball(.95,boulderLight,sx*(bw+2.7),.45,hillBack-1.4,1,.65,1);
  }
 
  // Tunnel dressing: wooden arch ribs, wall sconces and glowing ceiling fixtures.
