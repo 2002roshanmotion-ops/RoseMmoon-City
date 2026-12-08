@@ -452,7 +452,7 @@ pave.needsUpdate=true;roadMat.needsUpdate=true;sidewalkMat.needsUpdate=true;gras
 const tunnelZone={front:-53,back:-81.4,halfW:5.9};
 const tunnelSceneStart=scene.children.length;   // used by the tunnel and by the camera while you walk through it
 {
- const hillZFront=tunnelZone.front-.4,hillLen=30,halfW=54,hillH=27,hillBack=hillZFront-hillLen;   // wider, taller mountain barrier around the tunnel
+ const hillZFront=tunnelZone.front-.4,hillLen=30,halfW=50,hillH=27,hillBack=hillZFront-hillLen;   // wider, taller mountain barrier around the tunnel
  const bw=tunnelZone.halfW,bwall=4.2,bapex=bwall+bw;                   // narrower 12.4-unit arched passage
  const smooth=(a,b,v)=>{const t=Math.min(1,Math.max(0,(v-a)/(b-a)));return t*t*(3-2*t)};
  const archTop=x=>Math.abs(x)>=bw?bwall:bwall+Math.sqrt(bw*bw-x*x);
