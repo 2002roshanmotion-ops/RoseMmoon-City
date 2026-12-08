@@ -2665,6 +2665,7 @@ cityCats.forEach((cat,i)=>{
   w.g.position.z=THREE.MathUtils.clamp(w.g.position.z+nz*step,-88,28);
   if(Math.abs(chosen.yaw-Math.atan2(dx,dz))>.2)w.avoidSide=side;
  }else{
+  nx=Math.sin(w.g.rotation.y);nz=Math.cos(w.g.rotation.y);
   w.roam.blockedWait=(w.roam.blockedWait||0)+dt;
   if(w.roam.blockedWait>.8){w.roam.blockedWait=0;w.avoidSide*=-1;}
  }
