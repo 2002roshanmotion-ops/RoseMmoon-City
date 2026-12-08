@@ -1325,7 +1325,7 @@ function updateGardenLife(now){
  // fountain sound: louder the closer the player is to a fountain
  const fs=fountainSound;
  if(fs.ctx&&fs.master){let dmin=99;cityFountains.forEach(f=>{dmin=Math.min(dmin,Math.hypot(player.position.x-f.x,player.position.z-f.z))});
-  fs.level=fs.enabled&&started?Math.pow(THREE.MathUtils.clamp(1-(dmin-4)/30,0,1),2)*.5:0;fs.master.gain.setTargetAtTime(fs.level,fs.ctx.currentTime,.25)}
+  fs.level=fs.enabled&&started?Math.pow(THREE.MathUtils.clamp(1-(dmin-4)/30,0,1),2)*.24:0;fs.master.gain.setTargetAtTime(fs.level,fs.ctx.currentTime,.9)}
 }
 // Fountain water sound, generated in the browser (soft filtered noise); it only starts after a tap and respects the Settings switch.
 const fountainSound={ctx:null,master:null,enabled:true,level:0};
@@ -1338,8 +1338,14 @@ function initGardenAudio(){
   const fade=Math.floor(ctx.sampleRate*.08);for(let i=0;i<fade;i++){const k=i/fade;d[i]*=k;d[len-1-i]*=k}
   const master=ctx.createGain();master.gain.value=0;master.connect(ctx.destination);
   const layer=(freq,q,gain,offset,type)=>{const src=ctx.createBufferSource();src.buffer=buf;src.loop=true;const f=ctx.createBiquadFilter();f.type=type;f.frequency.value=freq;f.Q.value=q;const g=ctx.createGain();g.gain.value=gain;src.connect(f);f.connect(g);g.connect(master);src.start(0,offset);return f};
-  const body=layer(1400,.6,1.1,0,'bandpass'),spark=layer(3600,.9,.5,1.3,'highpass');layer(600,.7,.8,2.1,'lowpass');
-  const lfo=ctx.createOscillator(),lg=ctx.createGain();lfo.frequency.value=.4;lg.gain.value=380;lfo.connect(lg);lg.connect(body.frequency);lfo.start();
+  // Gentle garden fountain: warm, low-flow water with very soft droplets.
+  // Reduce bright hiss and sharp splashes; slow modulation keeps the ambience calm.
+  const body=layer(620,.38,.72,0,'bandpass');
+  layer(260,.45,.58,2.1,'lowpass');
+  layer(1550,.5,.10,1.3,'highpass');
+  const lfo=ctx.createOscillator(),lg=ctx.createGain();
+  lfo.type='sine';lfo.frequency.value=.12;lg.gain.value=75;
+  lfo.connect(lg);lg.connect(body.frequency);lfo.start();
   fountainSound.ctx=ctx;fountainSound.master=master;
  }catch(e){fountainSound.ctx=null}
 }
