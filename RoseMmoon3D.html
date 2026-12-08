@@ -1218,7 +1218,7 @@ function buildNeighbourhood(){
    if(da>.3){const px=cx+Math.cos(a)*7.4,pz=cz+Math.sin(a)*7.4,ry=Math.atan2(-Math.cos(a),-Math.sin(a));
     const lx=(dx,dz)=>[px+dx*Math.cos(ry)+dz*Math.sin(ry),pz-dx*Math.sin(ry)+dz*Math.cos(ry)];
     bx(mWood,px,.52,pz,2.1,.1,.6,ry);{const [qx,qz]=lx(0,-.28);bx(mWood,qx,.9,qz,2.1,.5,.08,ry)}
-    for(const dx of [-.85,.85]){const [qx,qz]=lx(dx,0);bx(mGold,qx,.26,qz,.1,.52,.5,ry)}for(const sx of [-.5,.5]){const [qx,qz]=lx(sx,-.02);addSeat(qx,qz,ry,.57,'bench',s)}}
+    for(const dx of [-.85,.85]){const [qx,qz]=lx(dx,0);bx(mGold,qx,.26,qz,.1,.52,.5,ry)}registerBenchCollision(px,pz,ry);for(const sx of [-.5,.5]){const [qx,qz]=lx(sx,-.02);addSeat(qx,qz,ry,.57,'bench',s)}}
    const b=a+Math.PI/6,qx=cx+Math.cos(b)*5.9,qz=cz+Math.sin(b)*5.9;cy(mStone,qx,.22,qz,1.25,.44);cy(mSoil,qx,.43,qz,1.1,.04);addSolidCircle(qx,qz,1.3);makeStaticCylinder(qx,.22,qz,1.25,.44,16);flowerPatch(qx,qz,8,.85,.55);plantShrub(qx,.3,qz,.8);
    lampPost(cx+Math.cos(b)*9.1,cz+Math.sin(b)*9.1);
   }
@@ -1237,7 +1237,7 @@ function buildNeighbourhood(){
   for(let k=0;k<9;k++)bx(mDoor,X(pu-3+k*.75),3.58,pz,.16,.1,4.6);
   for(let k=0;k<10;k++)plants.flowers.push({x:X(pu+rr(-3.2,3.2)),y:3.72+rr(0,.14),z:pz+rr(-2.2,2.2),sx:rr(1,1.8),sy:rr(1,1.8),sz:rr(1,1.8),c:pick(flowerColors)});
   cy(mStone,X(pu),.8,pz,.7,.08);cy(mGold,X(pu),.4,pz,.08,.8);addSolidCircle(X(pu),pz,.8);makeStaticCylinder(X(pu),.4,pz,.6,.8,12);
-  for(const a of [0,Math.PI]){bx(mWood,X(pu)+Math.cos(a)*1.5,.45,pz,.5,.08,1.6);bx(mWood,X(pu)+Math.cos(a)*1.75,.8,pz,.1,.5,1.6);for(const dz of [-.6,.6])bx(mGold,X(pu)+Math.cos(a)*1.5,.22,pz+dz,.4,.44,.08);for(const dz of [-.4,.4])addSeat(X(pu)+Math.cos(a)*1.45,pz+dz,Math.atan2(-Math.cos(a),0),.49,'bench',s,X(pu)+Math.cos(a)*1.45,pz+dz*3.6)}
+  for(const a of [0,Math.PI]){const benchX=X(pu)+Math.cos(a)*1.5,backX=X(pu)+Math.cos(a)*1.75;bx(mWood,benchX,.45,pz,.5,.08,1.6);bx(mWood,backX,.8,pz,.1,.5,1.6);makeStaticCollider(benchX,.45,pz,.5,.14,1.6);makeStaticCollider(backX,.8,pz,.1,.5,1.6);for(const dz of [-.6,.6]){bx(mGold,benchX,.22,pz+dz,.4,.44,.08);makeStaticCollider(benchX,.22,pz+dz,.4,.44,.08)}addSolidRect(benchX-1.05,benchX+1.05,pz-.85,pz+.85);for(const dz of [-.4,.4])addSeat(X(pu)+Math.cos(a)*1.45,pz+dz,Math.atan2(-Math.cos(a),0),.49,'bench',s,X(pu)+Math.cos(a)*1.45,pz+dz*3.6)}
   // ---- hedge, trees and lamps along the ring road, plus trees and flowers on the lawns beside the boutique ----
   for(let z=-45;z<=11.8;z+=2)plantShrub(X(50.5),0,z,1.9);
   for(let z=-42;z<=8;z+=8.4)plantTree(X(47.8+rr(-.3,.3)),0,z+rr(-.5,.5),rr(1.1,1.4),{sakura:Math.random()<.5,far:true});
@@ -1267,6 +1267,16 @@ function updateNeighbourhood(now){
 function addSeat(x,z,yaw,top,kind,side,ax,az){
  if(ax===undefined){ax=x+Math.sin(yaw)*1.05;az=z+Math.cos(yaw)*1.05}
  citySeats.push({x,z,yaw,top,kind,side,ax,az,taken:false});
+}
+// Physical and pedestrian collision for the complete bench: seat, backrest and support legs.
+function registerBenchCollision(x,z,yaw){
+ const lx=(dx,dz)=>[x+dx*Math.cos(yaw)+dz*Math.sin(yaw),z-dx*Math.sin(yaw)+dz*Math.cos(yaw)];
+ makeStaticCollider(x,.52,z,2.1,.14,.6,yaw);
+ const [bx,bz]=lx(0,-.28);makeStaticCollider(bx,.9,bz,2.1,.5,.08,yaw);
+ for(const dx of [-.85,.85]){const [lx0,lz0]=lx(dx,0);makeStaticCollider(lx0,.26,lz0,.1,.52,.5,yaw);}
+ const ex=Math.abs(Math.cos(yaw))*1.05+Math.abs(Math.sin(yaw))*.34;
+ const ez=Math.abs(Math.sin(yaw))*1.05+Math.abs(Math.cos(yaw))*.34;
+ addSolidRect(x-ex,x+ex,z-ez,z+ez);
 }
 const SIT_HIP=1.12*.96;   // hip height of a pedestrian rig (rig scale .96)
 // Give a pedestrian rig a real knee: the boot and shin move to their own pivot at the knee, the thigh stops there, so the legs can fold when sitting.
