@@ -2267,7 +2267,7 @@ const cityMusicTracks=[
 ];
 const cityMusic=new Audio();cityMusic.preload='auto';cityMusic.volume=.35;cityMusic.loop=false;
 let cityMusicIndex=0,cityMusicMuted=false;
-const musicUrl=track=>'https://raw.githubusercontent.com/2002roshanmotion-ops/RoseMmoon-City/main/Music/'+encodeURIComponent(track.file);
+const musicUrl=track=>'https://2002roshanmotion-ops.github.io/RoseMmoon-City/Music/'+encodeURIComponent(track.file);
 // Preload every playlist track while the city loading screen is still visible.
 // The first audio element remains the live player; these warm the browser cache
 // for the next/previous tracks before the player is opened.
@@ -2318,12 +2318,15 @@ cityMusic.src=musicUrl(cityMusicTracks[0]);cityMusic.load();
 const musicTrackLabel=$('musicTrack'),musicToggle=$('musicToggle'),musicMute=$('musicMute'),musicBtn=$('musicBtn'),musicPlayer=$('musicPlayer');musicBtn.addEventListener('click',()=>{const open=musicPlayer.classList.toggle('open');musicBtn.setAttribute('aria-expanded',String(open));musicBtn.setAttribute('aria-label',open?'Close music player':'Open music player');});
 function showMusicTrack(){musicTrackLabel.textContent=cityMusicTracks[cityMusicIndex].title;musicToggle.textContent=cityMusic.paused?'▶':'Ⅱ';musicToggle.setAttribute('aria-label',cityMusic.paused?'Play music':'Pause music');}
 async function playCityTrack(index){cityMusicIndex=(index+cityMusicTracks.length)%cityMusicTracks.length;const wantedUrl=musicUrl(cityMusicTracks[cityMusicIndex]);if(cityMusic.src!==wantedUrl){cityMusic.src=wantedUrl;cityMusic.load()}showMusicTrack();try{await cityMusic.play();cityMusic.muted=cityMusicMuted;showMusicTrack()}catch(err){musicToggle.textContent='▶';console.warn('Background music could not start:',err);throw err}}
-musicToggle.addEventListener('click',()=>{if(cityMusic.paused){if(!cityMusic.src)playCityTrack(cityMusicIndex);else cityMusic.play().then(showMusicTrack).catch(err=>console.warn('Music playback blocked:',err))}else{cityMusic.pause();showMusicTrack()}});
+musicToggle.addEventListener('click',()=>{if(cityMusic.paused){playCityTrack(cityMusicIndex).catch(err=>{musicToggle.textContent='!';musicToggle.setAttribute('aria-label','Music failed to load');console.error('City music play failed:',{error:err?.message,code:cityMusic.error?.code,url:cityMusic.currentSrc});});}else{cityMusic.pause();showMusicTrack()}});
 $('musicPrev').addEventListener('click',()=>playCityTrack(cityMusicIndex-1));
 $('musicNext').addEventListener('click',()=>playCityTrack(cityMusicIndex+1));
 cityMusic.addEventListener('ended',()=>playCityTrack(cityMusicIndex+1));
 $('musicVolume').addEventListener('input',e=>{cityMusic.volume=Number(e.target.value);});
 musicMute.addEventListener('click',()=>{cityMusicMuted=!cityMusicMuted;cityMusic.muted=cityMusicMuted;musicMute.textContent=cityMusicMuted?'♪̸':'♪';musicMute.setAttribute('aria-label',cityMusicMuted?'Unmute music':'Mute music')});
+cityMusic.addEventListener('error',()=>{console.error('City music audio error:',{code:cityMusic.error?.code,message:cityMusic.error?.message,url:cityMusic.currentSrc});musicToggle.textContent='!';musicToggle.setAttribute('aria-label','Music file failed to load');});
+cityMusic.addEventListener('playing',showMusicTrack);
+cityMusic.addEventListener('pause',showMusicTrack);
 showMusicTrack();
 
 function speakRoseWelcome(){
