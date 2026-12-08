@@ -870,16 +870,14 @@ scene.add(unifiedRoadGroup);
 // Road markings removed for a clean, uninterrupted road surface.
 function streetLamp(x,z){let pole=new THREE.Mesh(new THREE.CylinderGeometry(.07,.11,4.7,10),gold);pole.position.set(x,2.35,z);scene.add(pole);let side=x<0?1:-1;block(.9,.09,.12,gold,x+side*.35,4.55,z);let shade=new THREE.Mesh(new THREE.SphereGeometry(.3,14,10),M(0xffe6ad,.25,.1));shade.scale.set(1,.55,1);shade.position.set(x+side*.75,4.42,z);scene.add(shade);let light=new THREE.PointLight(0xffd6ec,1.5,8);light.position.copy(shade.position);scene.add(light)}
 // Centre-boulevard lamp rows removed with the centre road.
-// ---- Boulevard, shop and gate detail: trees, planters, benches, flower beds, gate garland and lanterns ----
+// ---- Boulevard, shop and gate detail: trees, planters, benches, flower beds and lanterns ----
 {
  const woodMat=M(0x8a5e3c,.75),planterMat=M(0xf7e8f0,.7),benchMat=M(0xd9a34e,.4,.5),lanternMat=new THREE.MeshStandardMaterial({color:0xffe1f1,emissive:0xff9fd0,emissiveIntensity:1.1,roughness:.3});
  // Removed trees and benches in front of both shops to keep entrances clear.
  // Shop-front strip planters and decorative flowers removed; keep the original pink ground clear.
  
- // Flower beds at the foot of the gate pillars, plus a pink garland under the gate beam and lanterns on top.
+ // Lanterns remain on top of the gate.
  // Gate-side flower beds removed to keep the tunnel approach clear.
- const garlandMat=M(0xffffff,.8);
- inst(new THREE.IcosahedronGeometry(.13,0),garlandMat,Array.from({length:19},(_,k)=>({x:-8.1+k*.9,y:8.75-Math.sin(k/18*Math.PI)*.22,z:-48.2,c:0xd7193f})));
  for(const gx of [-9,9]){ball(.3,lanternMat,gx,11.1,-49,1,1.2,1)}
  // Small pink hedges either side of the gate approach.
  // Tunnel-approach shrubs removed; keep both sides of the road clear.
