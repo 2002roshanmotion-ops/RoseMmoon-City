@@ -2227,10 +2227,10 @@ showMusicTrack();
 function speakRoseWelcome(){
  if(!('speechSynthesis' in window)||!('SpeechSynthesisUtterance' in window))return;
  window.speechSynthesis.cancel();
- const greeting=new SpeechSynthesisUtterance('Welcome to RoseMmoon City!');
- greeting.lang='en-US';greeting.rate=.92;greeting.pitch=1.08;greeting.volume=1;
+ const greeting=new SpeechSynthesisUtterance('Welcome... to RoseMmoon City. Systems online. Enjoy your visit.');
+ greeting.lang='en-US';greeting.rate=.82;greeting.pitch=1.38;greeting.volume=1;
  const voices=window.speechSynthesis.getVoices();
- const preferred=voices.find(v=>/^en(-|_)/i.test(v.lang)&&/female|samantha|zira|aria|jenny|ava/i.test(v.name))||voices.find(v=>/^en(-|_)/i.test(v.lang));
+ const preferred=voices.find(v=>/^en(-|_)/i.test(v.lang)&&/female|samantha|zira|aria|jenny|ava|susan|karen|victoria|tessa|moira|allison/i.test(v.name))||voices.find(v=>/^en(-|_)/i.test(v.lang));
  if(preferred)greeting.voice=preferred;
  const musicLevel=cityMusic.volume;
  greeting.onstart=()=>{cityMusic.volume=Math.min(musicLevel,.18)};
