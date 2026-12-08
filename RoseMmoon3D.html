@@ -576,6 +576,20 @@ function cityAvoidanceDirection(origin,dx,dz,lookAhead,isBlocked,side=1){
  }
  return null;
 }
+/* Final NPC solid-contact guard: navigation avoidance looks ahead, while this
+   second pass refuses any actual movement step that would enter a solid collider. */
+function cityNpcCollisionStep(origin,ux,uz,step,side=1){
+ const test=(x,z)=>!citySolidHit(x,z,.52);
+ let x=origin.x+ux*step,z=origin.z+uz*step;
+ if(test(x,z))return {x,z,ux,uz,blocked:false};
+ const base=Math.atan2(ux,uz);
+ for(const offset of [side*.9,-side*.9,side*1.55,-side*1.55,side*2.2,-side*2.2]){
+  const yaw=base+offset,nx=Math.sin(yaw),nz=Math.cos(yaw);
+  x=origin.x+nx*step*.72;z=origin.z+nz*step*.72;
+  if(test(x,z))return {x,z,ux:nx,uz:nz,blocked:true};
+ }
+ return null;
+}
 
 function canvasTex(draw,size,rx,ry){const cv=document.createElement('canvas');cv.width=cv.height=size;draw(cv.getContext('2d'),size);const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx,ry);t.anisotropy=2;return t}
 // Textures tinted by the existing material colours: paving tiles, asphalt grain, pavement stones and meadow grass.
@@ -2773,9 +2787,17 @@ cityCats.forEach((cat,i)=>{
  if(chosen){
   nx=chosen.ux;nz=chosen.uz;
   const step=Math.min(dist,w.speed*dt*1.6)*(Math.abs(chosen.yaw-Math.atan2(dx,dz))>.2?.78:1);
-  w.g.position.x=THREE.MathUtils.clamp(w.g.position.x+nx*step,-58,58);
-  w.g.position.z=THREE.MathUtils.clamp(w.g.position.z+nz*step,-88,28);
-  if(Math.abs(chosen.yaw-Math.atan2(dx,dz))>.2)w.avoidSide=side;
+  const safeMove=cityNpcCollisionStep(w.g.position,nx,nz,step,side);
+  if(safeMove){
+   w.g.position.x=THREE.MathUtils.clamp(safeMove.x,-58,58);
+   w.g.position.z=THREE.MathUtils.clamp(safeMove.z,-88,28);
+   nx=safeMove.ux;nz=safeMove.uz;
+   if(safeMove.blocked)w.avoidSide=-side;
+   else if(Math.abs(chosen.yaw-Math.atan2(dx,dz))>.2)w.avoidSide=side;
+  }else{
+   nx=0;nz=0;w.roam.blockedWait=(w.roam.blockedWait||0)+dt;
+   if(w.roam.blockedWait>.45){w.roam.blockedWait=0;w.avoidSide*=-1;}
+  }
  }else{
   nx=Math.sin(w.g.rotation.y);nz=Math.cos(w.g.rotation.y);
   w.roam.blockedWait=(w.roam.blockedWait||0)+dt;
