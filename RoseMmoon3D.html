@@ -2292,30 +2292,7 @@ function preloadCityMusicForLoadingScreen(){
 }
 // Keep the original simple player: start the selected song when the welcome
 // announcement finishes, and let the player controls manage playback normally.
-let cityMusicPrimed=false,cityWelcomeFinished=false,cityMusicPrimePromise=null;
-function primeCityMusicFromGesture(){
- cityWelcomeFinished=false;
- cityMusic.muted=true;
- cityMusicPrimePromise=cityMusic.play().then(()=>{
-  cityMusicPrimed=true;
-  if(cityWelcomeFinished){cityMusic.muted=cityMusicMuted;showMusicTrack();}
- }).catch(err=>{
-  cityMusicPrimed=false;
-  console.warn('Music autoplay could not be primed:',err);
- });
-}
-function startCityMusicAfterWelcome(){
- cityWelcomeFinished=true;
- if(cityMusicPrimed){cityMusic.muted=cityMusicMuted;showMusicTrack();return;}
- if(cityMusicPrimePromise){
-  cityMusicPrimePromise.then(()=>{
-   if(cityMusicPrimed){cityMusic.muted=cityMusicMuted;showMusicTrack();}
-   else playCityTrack(cityMusicIndex).catch(err=>console.warn('Music playback needs the player button:',err));
-  });
-  return;
- }
- playCityTrack(cityMusicIndex).catch(err=>console.warn('Music playback needs the player button:',err));
-}
+function startCityMusicAfterWelcome(){playCityTrack(cityMusicIndex);}
 // Begin buffering the first song while the city loading screen is visible; playback waits for ENTER CITY.
 cityMusic.src=musicUrl(cityMusicTracks[0]);cityMusic.load();
 const musicTrackLabel=$('musicTrack'),musicToggle=$('musicToggle'),musicMute=$('musicMute'),musicBtn=$('musicBtn'),musicPlayer=$('musicPlayer');musicBtn.addEventListener('click',()=>{const open=musicPlayer.classList.toggle('open');musicBtn.setAttribute('aria-expanded',String(open));musicBtn.setAttribute('aria-label',open?'Close music player':'Open music player');});
@@ -2330,7 +2307,7 @@ musicMute.addEventListener('click',()=>{cityMusicMuted=!cityMusicMuted;cityMusic
 showMusicTrack();
 
 function speakRoseWelcome(){
- const startMusic=startCityMusicAfterWelcome;
+ const startMusic=()=>playCityTrack(cityMusicIndex);
  if(!('speechSynthesis' in window)||!('SpeechSynthesisUtterance' in window)){startMusic();return;}
  const synth=window.speechSynthesis;
  synth.cancel();
@@ -2368,7 +2345,7 @@ function speakRoseWelcome(){
   setTimeout(()=>{if(done)return;done=true;synth.removeEventListener('voiceschanged',onVoices);speak();},1200);
  }
 }
-window.__roseCityStart=()=>{if(started)return;primeCityMusicFromGesture();started=true;cameraDistance=19;cameraPitch=.34;$('welcome').style.display='none';$('hud').style.display='block';last=performance.now();speakRoseWelcome();};
+window.__roseCityStart=()=>{if(started)return;started=true;cameraDistance=19;cameraPitch=.34;$('welcome').style.display='none';$('hud').style.display='block';last=performance.now();speakRoseWelcome();};
 $('visit').onclick=()=>location.href=selectedUrl;
 $('back').onclick=()=>{$('shop').style.display='none';open=false};
 $('playCat').onclick=()=>{if(!nearbyPlayCat||!started||open)return;const cat=nearbyPlayCat;if(!cat.ai)cat.ai={mode:'wander',timer:1,target:{x:cat.g.position.x,z:cat.g.position.z},speed:.7,alertCooldown:0};cat.ai.mode='playerPlay';cat.ai.timer=9;cat.ai.alertCooldown=10;cat.ai.playInteraction=true;cat.ai.hopPhase=Math.random()*Math.PI*2;cat.ai.circlePhase=Math.random()*Math.PI*2;$('playCat').classList.add('clicked');setTimeout(()=> $('playCat').classList.remove('clicked'),320);$('playCat').classList.remove('show');$('hint').textContent='Playing with your cat!';};$('enter').onclick=()=>{let fashion=Math.abs(player.position.x-30.3)<1.75&&player.position.z>-25.5&&player.position.z<-21.3;let handmade=Math.abs(player.position.x+30.3)<1.75&&player.position.z>-25.5&&player.position.z<-21.3;if(!fashion&&!handmade)return;selectedShop=fashion?'fashion':'handmade';selectedUrl=fashion?FASHION_SHOP_URL:HANDMADE_SHOP_URL;$('shopTitle').textContent=fashion?'RoseMmoon Fashion':'Rosemoon Handmade';$('shopTag').textContent=fashion?'Let Your Beauty Speak':'Handmade with Love';$('shopDescription').textContent=fashion?'Explore clothing, dresses and fashion collections.':'Explore handmade Fuji wire bouquets.';$('visit').textContent='START SHOPPING';$('shop').style.display='grid';open=true};
