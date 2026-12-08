@@ -375,8 +375,13 @@ function signText(title,subtitle,x,y,z,w,h){const canvas=document.createElement(
    const colors=item.geometry.attributes.color;
    for(let i=0;i<positions.count;i++){
     const along=(positions.getY(i)+item.length*.5)/item.length;
-    const hue=((item.pathOffset+along*item.length)/perimeter+now*.000035)%1;
-    const color=new THREE.Color().setHSL(hue,.96,.58);
+    const distance=(item.pathOffset+along*item.length)/perimeter;
+    // Faster flowing rainbow: every point on the border changes hue at a different moment.
+    const phase=distance-now*.00022;
+    const hue=((phase%1)+1)%1;
+    // Subtle travelling brightness pulse makes the changing LED colours easier to see.
+    const pulse=.5+.5*Math.sin((distance* perimeter*.95-now*.012)*1.7);
+    const color=new THREE.Color().setHSL(hue,.99,.48+.16*pulse);
     colors.setXYZ(i,color.r,color.g,color.b);
    }
    colors.needsUpdate=true;
