@@ -2338,9 +2338,15 @@ function speakRoseWelcome(){
   const femaleVoice=chooseFemaleVoice();
   if(femaleVoice)greeting.voice=femaleVoice;
   let musicStarted=false;
-  const finishWelcome=()=>{if(musicStarted)return;musicStarted=true;startMusic();};
-  greeting.onend=finishWelcome;greeting.onerror=finishWelcome;
-  setTimeout(finishWelcome,15000);
+  const finishWelcome=()=>{
+   if(musicStarted)return;
+   musicStarted=true;
+   // The welcome announcement has actually finished; now unmute the audio
+   // element that was primed during the ENTER CITY click.
+   startMusic();
+  };
+  greeting.onend=finishWelcome;
+  greeting.onerror=finishWelcome;
   synth.speak(greeting);
  };
  if(synth.getVoices().length){speak();}
