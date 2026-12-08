@@ -340,21 +340,27 @@ function signText(title,subtitle,x,y,z,w,h){const canvas=document.createElement(
   // Gate pillars are decorative and non-blocking.
   for(let gy=2;gy<8;gy+=2)block(2.24,.12,2.24,gateGold,gx,gy,-49);
  }
- block(19,.85,1.5,gateStone,0,9.35,-49);
- block(19.5,.22,1.8,gateGold,0,9.88,-49);
- block(16,.18,1.35,gatePink,0,8.82,-49);
- // Entrance sign: official RoseMmoon logo and LUXURY CITY lettering on the visible front face.
- const gateCanvas=document.createElement('canvas');gateCanvas.width=1600;gateCanvas.height=160;
- const gateCtx=gateCanvas.getContext('2d');gateCtx.clearRect(0,0,1600,160);
+ // One premium, taller entrance signboard with a clear stacked logo + title layout.
+ block(19,1.65,1.5,gateStone,0,9.35,-49);
+ block(19.5,.22,1.8,gateGold,0,10.28,-49);
+ block(16,.18,1.35,gatePink,0,8.43,-49);
+ // Fine gold face trim frames the sign without covering its artwork.
+ block(17.8,.055,.08,gateGold,0,10.12,-48.205);
+ block(17.8,.055,.08,gateGold,0,8.58,-48.205);
+ const gateCanvas=document.createElement('canvas');gateCanvas.width=1600;gateCanvas.height=180;
+ const gateCtx=gateCanvas.getContext('2d');gateCtx.clearRect(0,0,1600,180);
  gateCtx.textAlign='center';gateCtx.textBaseline='middle';
- gateCtx.shadowColor='rgba(105,25,75,.25)';gateCtx.shadowBlur=4;
- gateCtx.fillStyle='#bd8a3b';gateCtx.font='bold 76px Georgia';
- gateCtx.fillText('LUXURY CITY',800,80);
+ gateCtx.shadowColor='rgba(105,25,75,.3)';gateCtx.shadowBlur=5;
+ gateCtx.fillStyle='#bd8a3b';gateCtx.font='bold 86px Georgia';
+ gateCtx.fillText('LUXURY CITY',800,90);
  const gateTexture=new THREE.CanvasTexture(gateCanvas);gateTexture.colorSpace=THREE.SRGBColorSpace;
- const gateTitle=new THREE.Mesh(new THREE.PlaneGeometry(8.2,.82),new THREE.MeshBasicMaterial({map:gateTexture,transparent:true,side:THREE.DoubleSide,toneMapped:false}));
- gateTitle.position.set(0,9.12,-48.18);scene.add(gateTitle);
+ const gateTitle=new THREE.Mesh(new THREE.PlaneGeometry(8.6,.52),new THREE.MeshBasicMaterial({map:gateTexture,transparent:true,side:THREE.DoubleSide,toneMapped:false,depthTest:false}));
+ gateTitle.position.set(0,8.91,-48.215);gateTitle.renderOrder=19;scene.add(gateTitle);
  const gateBrandLogo='https://d2ol7oe51mr4n9.cloudfront.net/user_3JYbYCHyy3naSeG6RhPtSZPxh49/48274dd3-504b-4d84-845f-9a40d8ea3748.png';
- logoLoader.load(gateBrandLogo,texture=>{texture.colorSpace=THREE.SRGBColorSpace;const aspect=texture.image.width/texture.image.height;const h=.78,w=Math.min(6.8,h*aspect);const material=new THREE.MeshBasicMaterial({map:texture,transparent:true,side:THREE.DoubleSide,toneMapped:false,depthTest:false});const brand=new THREE.Mesh(new THREE.PlaneGeometry(w,h),material);brand.position.set(0,9.52,-48.2);brand.renderOrder=20;scene.add(brand);},undefined,error=>console.warn('Entrance gate logo could not load:',error));
+ logoLoader.load(gateBrandLogo,texture=>{texture.colorSpace=THREE.SRGBColorSpace;const aspect=texture.image.width/texture.image.height;const h=.82,w=Math.min(9.2,h*aspect);const material=new THREE.MeshBasicMaterial({map:texture,transparent:true,side:THREE.DoubleSide,toneMapped:false,depthTest:false});const brand=new THREE.Mesh(new THREE.PlaneGeometry(w,h),material);brand.position.set(0,9.68,-48.22);brand.renderOrder=20;scene.add(brand);},undefined,error=>console.warn('Entrance gate logo could not load:',error));
+ // Soft, balanced pink-and-gold illumination across the entrance sign.
+ const gatePinkGlow=new THREE.PointLight(0xffb4d9,5,14);gatePinkGlow.position.set(-5,9.7,-45.5);scene.add(gatePinkGlow);
+ const gateGoldGlow=new THREE.PointLight(0xffd99a,4,14);gateGoldGlow.position.set(5,9.7,-45.5);scene.add(gateGoldGlow);
  let hlamp=new THREE.PointLight(0xffb4d9,10,18);hlamp.position.set(-8,4,-44);scene.add(hlamp);
 
 
